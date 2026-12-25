@@ -4,205 +4,255 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101522">
-  <meta name="description" content="A lightweight HTML, CSS and JavaScript learning studio with a searchable element guide and isolated live preview.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ctext y='.9em' font-size='32'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="A lightweight, browser-based HTML, CSS and JavaScript learning studio with a searchable element reference and sandboxed live preview.">
+  <link rel="icon" href="data:,">
   <title>HTML Live Studio</title>
   <style>
     :root {
       color-scheme: dark;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #101522;
-      color: #eef2ff;
+      background: #0c111d;
+      color: #e8edf7;
       font-synthesis: none;
-      text-rendering: optimizeLegibility;
-      --panel: #192235;
-      --panel-raised: #202c42;
-      --line: #35445f;
-      --muted: #aab6ca;
-      --accent: #7dd3fc;
-      --green: #16a36a;
+      --panel: #131b2b;
+      --panel-raised: #192438;
+      --border: #29364d;
+      --muted: #9eacc2;
+      --accent: #93b8ff;
+      --green: #83e1b0;
+      --danger: #ff9e9e;
     }
 
     * { box-sizing: border-box; }
-    body { min-width: 320px; margin: 0; }
-    button, input, select, textarea { font: inherit; }
-    button, select {
-      min-height: 40px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 12px;
-      color: inherit;
-      background: var(--panel-raised);
-    }
-    button { cursor: pointer; }
-    button:hover:not(:disabled) { border-color: var(--accent); }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
-      outline: 3px solid #7dd3fc;
+    body { margin: 0; min-width: 320px; }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid #91b6ff;
       outline-offset: 2px;
     }
-    button:disabled { cursor: not-allowed; opacity: .5; }
-    a { color: var(--accent); }
-    .site-header {
+    .app-header {
+      min-height: 68px;
+      padding: 12px clamp(16px, 3vw, 36px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 16px clamp(16px, 3vw, 32px);
-      border-bottom: 1px solid #29364d;
-      background: #151e2f;
+      border-bottom: 1px solid var(--border);
+      background: #111827;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
-    .brand-mark { font-size: 25px; }
-    .brand h1 { margin: 0; font-size: 19px; }
-    .brand p, .eyebrow, .muted { color: var(--muted); }
-    .brand p { margin: 3px 0 0; font-size: 12px; }
-    .page { width: min(1500px, 100%); margin: 0 auto; padding: 20px clamp(12px, 2vw, 24px) 36px; }
-    .toolbar, .mode-toolbar, .editor-heading, .panel-heading, .catalog-controls {
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      flex: none;
+      border: 1px solid #34476a;
+      border-radius: 11px;
+      background: #1b2a43;
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .live-indicator { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px #83e1b055; }
+
+    main { width: min(1500px, 100%); margin: 0 auto; padding: 22px clamp(12px, 2.5vw, 32px) 36px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+    .intro h2 { margin: 0 0 5px; font-size: clamp(20px, 2.5vw, 26px); letter-spacing: -.03em; }
+    .intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-raised);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 650;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .button:hover { border-color: #52688d; background: #202e46; }
+    .button:active { transform: translateY(1px); }
+    .button.primary { color: #09140f; background: var(--green); border-color: var(--green); }
+    .button.primary:hover { background: #a0f0c5; }
+    .button.subtle { background: transparent; }
+    .button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #1b2a43; }
+    .button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .panel { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+    .panel-heading {
+      min-height: 52px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .toolbar { flex-wrap: wrap; margin-bottom: 16px; }
-    .toolbar .primary { border-color: var(--green); background: var(--green); color: white; }
-    .toolbar .spacer { flex: 1; }
-    .toolbar label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
-    .toolbar input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); }
-    .workspace { display: grid; grid-template-columns: minmax(250px, 310px) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .panel, .editor-box, .preview-panel { border: 1px solid #29364d; border-radius: 12px; background: var(--panel); }
-    .catalog { min-width: 0; overflow: hidden; }
-    .panel-heading { justify-content: space-between; padding: 14px 15px 10px; }
-    .panel-heading h2, .editor-heading h2, .preview-heading h2 { margin: 0; font-size: 15px; }
-    .catalog-controls { flex-direction: column; align-items: stretch; padding: 0 14px 12px; }
-    .catalog-controls input, .catalog-controls select {
-      width: 100%;
-      min-height: 40px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 9px 10px;
-      color: inherit;
-      background: #0e1524;
-    }
-    .result-count { margin: 0; color: var(--muted); font-size: 12px; }
-    .element-list { max-height: 320px; overflow: auto; border-top: 1px solid #29364d; border-bottom: 1px solid #29364d; }
-    .element-option {
-      display: flex;
-      width: 100%;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
-      min-height: auto;
-      border: 0;
-      border-radius: 0;
-      padding: 10px 14px;
+    .panel-heading h3 { margin: 0; font-size: 14px; }
+    .panel-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .editor-tabs { display: flex; gap: 4px; padding: 10px 12px 0; }
+    .editor-tab {
+      padding: 8px 11px;
+      border: 1px solid transparent;
+      border-bottom: 0;
+      border-radius: 7px 7px 0 0;
+      color: var(--muted);
       background: transparent;
-      text-align: left;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .element-option + .element-option { border-top: 1px solid #263247; }
-    .element-option[aria-current="true"] { background: #273650; box-shadow: inset 3px 0 var(--accent); }
-    .element-option code { color: #b8e8ff; font-size: 13px; }
-    .element-option small { color: var(--muted); font-size: 11px; line-height: 1.35; }
-    .element-detail { padding: 13px 14px 15px; }
-    .detail-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .detail-title h3 { margin: 0; font-size: 15px; }
-    .badge { display: inline-flex; border: 1px solid #486078; border-radius: 999px; padding: 2px 8px; color: #c7d9ee; font-size: 10px; }
-    .badge.warning { border-color: #a56c36; color: #ffd8a8; }
-    .badge.foreign { border-color: #8976ca; color: #e2d9ff; }
-    .element-detail p { margin: 9px 0; color: #d4dbea; font-size: 13px; line-height: 1.5; }
-    .element-detail pre {
-      max-height: 160px;
-      overflow: auto;
-      margin: 10px 0;
-      border: 1px solid #303e55;
-      border-radius: 7px;
-      padding: 10px;
-      color: #b7e8d2;
-      background: #0d1421;
-      font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .detail-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .detail-actions button { min-height: 36px; padding: 6px 10px; font-size: 12px; }
-    .detail-actions .load-example { border-color: #257c5c; background: #176044; }
-    .detail-actions a { font-size: 12px; }
-    .nav-buttons { display: flex; gap: 6px; }
-    .learning-note { margin: 0; padding: 11px 14px 14px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-    .studio { display: grid; gap: 16px; min-width: 0; }
-    .editors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .editor-box { min-width: 0; padding: 12px; }
-    .editor-heading { justify-content: space-between; margin-bottom: 9px; }
-    .editor-heading label { font-size: 14px; font-weight: 700; }
-    .editor-heading span { color: var(--muted); font-size: 11px; }
-    textarea {
+    .editor-tab[aria-selected="true"] { color: var(--accent); background: #0e1522; border-color: var(--border); }
+    .editor-surface { padding: 0 12px 12px; }
+    .editor-surface textarea {
       display: block;
       width: 100%;
-      min-height: 210px;
+      min-height: 390px;
       resize: vertical;
-      border: 1px solid #35445f;
-      border-radius: 8px;
-      padding: 11px;
-      color: #b7e8d2;
-      background: #0b1120;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 0 8px 8px 8px;
+      background: #0a101b;
+      color: #d4e2f8;
+      font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       tab-size: 2;
-      font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre;
     }
-    .preview-panel { overflow: hidden; }
-    .preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; color: #eef2ff; }
-    .mode-toolbar { flex-wrap: wrap; }
-    .mode-toolbar button { min-height: 34px; padding: 5px 10px; font-size: 12px; }
-    .mode-toolbar button[aria-pressed="true"] { border-color: var(--accent); background: #29405b; }
-    .preview-state { min-height: 21px; padding: 0 14px 10px; color: var(--muted); font-size: 12px; }
-    .preview-state.error { color: #ffb4a9; }
-    .preview-wrap {
-      display: flex;
-      justify-content: center;
-      min-height: 370px;
+    .editor-surface textarea[hidden] { display: none; }
+    .editor-footer { display: flex; justify-content: space-between; gap: 12px; padding: 0 14px 13px; color: var(--muted); font-size: 11px; }
+    .kbd { padding: 2px 5px; border: 1px solid #3a4860; border-radius: 4px; color: #d1d9e7; font: 10px ui-monospace, monospace; }
+
+    .preview-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .preview-controls .button { min-height: 30px; padding: 5px 8px; font-size: 11px; }
+    .preview-frame-wrap { display: flex; justify-content: center; min-height: 430px; padding: 14px; background: #0e1522; transition: padding .2s ease; }
+    .preview-frame-wrap iframe {
+      display: block;
+      width: 100%;
+      min-height: 400px;
+      border: 1px solid #d6dce7;
+      border-radius: 7px;
+      background: white;
+      transition: width .2s ease;
+    }
+    .preview-frame-wrap[data-mode="tablet"] iframe { width: min(768px, 100%); }
+    .preview-frame-wrap[data-mode="mobile"] iframe { width: min(390px, 100%); }
+    .preview-status { min-height: 36px; padding: 9px 13px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+    .preview-status.error { color: var(--danger); }
+    .console {
+      max-height: 120px;
       overflow: auto;
+      padding: 8px 13px;
+      border-top: 1px solid var(--border);
+      background: #0a101b;
+      font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .console:empty { display: none; }
+    .console-entry { padding: 2px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .console-entry.error { color: var(--danger); }
+    .console-entry.warn { color: #ffd18b; }
+
+    .reference { margin-top: 20px; }
+    .reference .panel-heading { align-items: flex-start; }
+    .reference-intro { max-width: 720px; }
+    .reference-intro p { line-height: 1.5; }
+    .reference-tools { padding: 12px 14px 8px; display: grid; gap: 10px; }
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0a101b;
+      color: inherit;
+      font-size: 13px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-button {
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .filter-button[aria-pressed="true"] { color: #c7dcff; border-color: #506b96; background: #1b2a43; }
+    .catalog-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px 10px; color: var(--muted); font-size: 11px; }
+    .catalog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 14px 14px; }
+    .element-card {
+      width: 100%;
+      min-height: 86px;
       padding: 10px;
-      background:
-        linear-gradient(45deg, #e7eaf0 25%, transparent 25%),
-        linear-gradient(-45deg, #e7eaf0 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e7eaf0 75%),
-        linear-gradient(-45deg, transparent 75%, #e7eaf0 75%);
-      background-color: #f4f5f7;
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #101827;
+      cursor: pointer;
     }
-    .frame-stage { position: relative; width: 100%; min-width: 280px; min-height: 350px; flex: 0 0 auto; border-radius: 5px; background: white; box-shadow: 0 2px 12px #0a102055; transition: width .18s ease; }
-    .frame-stage[data-mode="tablet"] { width: 768px; }
-    .frame-stage[data-mode="mobile"] { width: 390px; }
-    iframe { display: block; width: 100%; height: 350px; border: 0; border-radius: 5px; background: white; }
-    .empty-state {
+    .element-card:hover, .element-card[aria-current="true"] { border-color: #6485ba; background: #19263a; }
+    .element-card code { color: var(--accent); font: 700 12px ui-monospace, monospace; }
+    .element-card span { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .element-details { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 15px; align-items: center; padding: 13px 14px; border-top: 1px solid var(--border); background: #101827; }
+    .element-details h4 { margin: 0 0 4px; font: 700 13px ui-monospace, monospace; color: var(--accent); }
+    .element-details p { margin: 0; color: #bdc8d9; font-size: 12px; line-height: 1.5; }
+    .element-nav { display: flex; gap: 6px; }
+    .element-nav .button { min-height: 32px; padding: 6px 9px; font-size: 11px; }
+    .no-results { grid-column: 1/-1; padding: 24px 12px; border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); text-align: center; font-size: 13px; }
+    .standards-note { padding: 13px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .standards-note strong { color: #d5dfed; }
+    .standards-note a { color: var(--accent); }
+    .standards-extras { padding: 13px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .standards-extras summary { width: fit-content; color: #d5dfed; cursor: pointer; font-weight: 700; }
+    .standards-extras h4 { margin: 13px 0 5px; color: #d5dfed; font-size: 12px; }
+    .standards-extras p { margin: 5px 0; }
+    .standards-extras code { color: #c7dcff; }
+    .element-reference-link { display: inline-block; margin-top: 5px; color: var(--accent); font-size: 11px; }
+    .visually-hidden {
       position: absolute;
-      inset: 0;
-      display: grid;
-      place-content: center;
-      padding: 24px;
-      color: #526078;
-      text-align: center;
-      pointer-events: none;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
-    .empty-state[hidden] { display: none; }
-    .empty-state strong { display: block; margin-bottom: 5px; color: #27364f; }
-    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-    footer { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; text-align: center; }
-    @media (max-width: 1050px) {
-      .workspace { grid-template-columns: minmax(220px, 270px) minmax(0, 1fr); }
-      .editors { grid-template-columns: 1fr; }
-      textarea { min-height: 150px; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .editor-surface textarea { min-height: 310px; }
+      .catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-    @media (max-width: 760px) {
-      .page { padding-top: 12px; }
-      .workspace { grid-template-columns: minmax(0, 1fr); }
-      .element-list { max-height: 220px; }
-      .editors { grid-template-columns: 1fr; }
-      .toolbar .spacer { flex-basis: 100%; height: 0; }
-      .preview-wrap { justify-content: flex-start; }
-      .frame-stage[data-mode="desktop"] { min-width: 280px; }
-      .frame-stage[data-mode="tablet"] { width: 768px; }
-      .frame-stage[data-mode="mobile"] { width: 390px; }
-      .site-header { align-items: flex-start; }
-      .brand h1 { font-size: 17px; }
+    @media (max-width: 560px) {
+      .app-header { align-items: flex-start; }
+      .live-indicator { margin-top: 10px; white-space: nowrap; }
+      main { padding-top: 17px; }
+      .intro { align-items: flex-start; flex-direction: column; }
+      .actions { width: 100%; }
+      .actions .button { flex: 1 1 auto; }
+      .panel-heading { align-items: flex-start; flex-direction: column; }
+      .panel-heading .preview-controls { width: 100%; }
+      .preview-frame-wrap { min-height: 370px; padding: 9px; }
+      .preview-frame-wrap iframe { min-height: 350px; }
+      .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 10px; }
+      .reference-tools { padding-inline: 10px; }
+      .catalog-meta { padding-inline: 10px; }
+      .element-details { grid-template-columns: 1fr; }
+      .element-nav { justify-content: space-between; }
+      .editor-surface { padding-inline: 8px; }
+      .editor-surface textarea { min-height: 270px; padding: 11px; font-size: 12px; }
+      .editor-tabs { padding-inline: 8px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -210,573 +260,658 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="app-header">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <div class="brand-mark" aria-hidden="true">&lt;/&gt;</div>
       <div>
         <h1>HTML Live Studio</h1>
-        <p>Learn, experiment, and preview HTML, CSS, and JavaScript</p>
+        <p>Learn, experiment, and see your code come to life.</p>
       </div>
     </div>
-    <span class="eyebrow">No account or setup required</span>
+    <div class="live-indicator" aria-label="Automatic preview is enabled">
+      <span class="live-dot" aria-hidden="true"></span> Live preview
+    </div>
   </header>
 
-  <main class="page">
-    <div class="toolbar" role="toolbar" aria-label="Editor actions">
-      <button class="primary" id="run-button" type="button" title="Run the current code now">▶ Run preview</button>
-      <button id="reset-button" type="button" title="Clear all three editors">Reset</button>
-      <button id="format-button" type="button" title="Indent the current editor without changing its code">Format code</button>
-      <button id="copy-button" type="button">Copy code</button>
-      <button id="download-button" type="button">Download HTML</button>
-      <span class="spacer"></span>
-      <label><input id="auto-run" type="checkbox" checked> Auto preview</label>
-    </div>
+  <main>
+    <section class="intro" aria-labelledby="studio-title">
+      <div>
+        <h2 id="studio-title">Your web playground</h2>
+        <p>Edit HTML, CSS, and JavaScript separately. Your work runs in an isolated preview.</p>
+      </div>
+      <div class="actions" aria-label="Editor actions">
+        <button class="button primary" id="run-button" type="button" title="Run preview (Ctrl or Command + Enter)">▶ Run preview</button>
+        <button class="button" id="format-button" type="button">Format code</button>
+        <button class="button" id="copy-button" type="button">Copy code</button>
+        <button class="button" id="download-button" type="button">Download HTML</button>
+        <button class="button subtle" id="reset-button" type="button">Reset</button>
+      </div>
+    </section>
 
     <div class="workspace">
-      <aside class="panel catalog" aria-labelledby="catalog-title">
+      <section class="panel" aria-labelledby="editor-heading">
         <div class="panel-heading">
-          <h2 id="catalog-title">Element explorer</h2>
-          <span class="eyebrow">HTML guide</span>
+          <div><h3 id="editor-heading">Code editor</h3><p>Use the tabs or keyboard to switch languages.</p></div>
         </div>
-        <div class="catalog-controls">
-          <label class="visually-hidden" for="element-search">Search HTML elements</label>
-          <input id="element-search" type="search" placeholder="Search elements…" autocomplete="off">
-          <label class="visually-hidden" for="category-filter">Filter elements by category</label>
-          <select id="category-filter"></select>
-          <p class="result-count" id="result-count" aria-live="polite"></p>
+        <div class="editor-tabs" role="tablist" aria-label="Code language">
+          <button class="editor-tab" id="tab-html" type="button" role="tab" aria-selected="true" aria-controls="editor-html" tabindex="0">HTML</button>
+          <button class="editor-tab" id="tab-css" type="button" role="tab" aria-selected="false" aria-controls="editor-css" tabindex="-1">CSS</button>
+          <button class="editor-tab" id="tab-js" type="button" role="tab" aria-selected="false" aria-controls="editor-js" tabindex="-1">JavaScript</button>
         </div>
-        <div class="element-list" id="element-list" role="listbox" aria-label="HTML element examples"></div>
-        <section class="element-detail" id="element-detail" aria-live="polite"></section>
-        <p class="learning-note">Standard HTML elements follow the HTML Living Standard. SVG and MathML are separate vocabularies; experimental and obsolete entries are labeled and are not recommended for new work. Browser support and behavior can vary.</p>
-      </aside>
+        <div class="editor-surface">
+          <textarea id="editor-html" role="tabpanel" aria-labelledby="tab-html" aria-label="HTML code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <textarea id="editor-css" role="tabpanel" aria-labelledby="tab-css" aria-label="CSS code" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
+          <textarea id="editor-js" role="tabpanel" aria-labelledby="tab-js" aria-label="JavaScript code" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
+        </div>
+        <div class="editor-footer">
+          <span id="editor-hint">HTML markup</span>
+          <span><span class="kbd">Tab</span> inserts spaces &nbsp; <span class="kbd">Ctrl/⌘ Enter</span> runs preview</span>
+        </div>
+      </section>
 
-      <section class="studio" aria-label="Code editor and preview">
-        <div class="editors">
-          <div class="editor-box">
-            <div class="editor-heading"><label for="html-editor">HTML</label><span>Body markup</span></div>
-            <textarea id="html-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="html-help">            <main>
-  <h1>Hello, world!</h1>
-  <p>Welcome to HTML Live Studio. Change this markup and try the button.</p>
-  <button id="hello-button" type="button">Say hello</button>
-  <p id="message" aria-live="polite"></p>
-</main></textarea>
-            <span id="html-help" class="visually-hidden">HTML body markup. Scripts execute only in the isolated preview.</span>
-          </div>
-          <div class="editor-box">
-            <div class="editor-heading"><label for="css-editor">CSS</label><span>Styles</span></div>
-            <textarea id="css-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="CSS code editor">body {
-  max-width: 760px;
-  margin: 2rem auto;
-  padding: 1rem;
-  font-family: system-ui, sans-serif;
-  color: #1e293b;
-}
-
-h1 { color: #2563eb; }
-button { padding: .65rem 1rem; border: 0; border-radius: .5rem; background: #2563eb; color: white; cursor: pointer; }</textarea>
-          </div>
-          <div class="editor-box">
-            <div class="editor-heading"><label for="js-editor">JavaScript</label><span>Behavior</span></div>
-            <textarea id="js-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript code editor">const helloButton = document.getElementById("hello-button");
-const message = document.getElementById("message");
-if (helloButton && message) {
-  helloButton.addEventListener("click", () => {
-    message.textContent = "Hello from your preview!";
-  });
-}</textarea>
+      <section class="panel" aria-labelledby="preview-heading">
+        <div class="panel-heading">
+          <div><h3 id="preview-heading">Preview</h3><p>Try Desktop, Tablet, or Mobile viewport widths.</p></div>
+          <div class="preview-controls" role="group" aria-label="Preview size">
+            <button class="button" type="button" data-preview-mode="desktop" aria-pressed="true">Desktop</button>
+            <button class="button" type="button" data-preview-mode="tablet" aria-pressed="false">Tablet</button>
+            <button class="button" type="button" data-preview-mode="mobile" aria-pressed="false">Mobile</button>
           </div>
         </div>
-
-        <section class="preview-panel" aria-labelledby="preview-title">
-          <div class="preview-heading">
-            <h2 id="preview-title">Live preview</h2>
-            <div class="mode-toolbar" role="group" aria-label="Preview viewport size">
-              <button type="button" data-mode="desktop" aria-pressed="true">Desktop</button>
-              <button type="button" data-mode="tablet" aria-pressed="false">Tablet</button>
-              <button type="button" data-mode="mobile" aria-pressed="false">Mobile</button>
-            </div>
-          </div>
-          <div class="preview-state" id="preview-status" role="status" aria-live="polite">Preview ready.</div>
-          <div class="preview-wrap" id="preview-wrap">
-            <div class="frame-stage" id="frame-stage" data-mode="desktop">
-              <iframe id="preview" title="Sandboxed code preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
-              <div class="empty-state" id="empty-state" hidden>
-                <div><strong>Nothing to preview yet</strong>Enter HTML, CSS, or JavaScript, or load an element example.</div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <div class="preview-frame-wrap" id="preview-wrap" data-mode="desktop">
+          <iframe id="preview" title="Sandboxed live preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </div>
+        <div id="preview-status" class="preview-status" role="status" aria-live="polite">Ready. Edit any panel to update the preview.</div>
+        <div id="console-output" class="console" role="log" aria-label="Preview JavaScript messages" aria-live="polite"></div>
       </section>
     </div>
-    <footer>Preview code runs in a sandboxed iframe and cannot access this editor. Avoid entering sensitive information into third-party resources loaded by your own examples.</footer>
+
+    <section class="panel reference" aria-labelledby="reference-heading">
+      <div class="panel-heading">
+        <div class="reference-intro">
+          <h3 id="reference-heading">HTML element reference</h3>
+          <p>Browse standard HTML elements. Select one for a description and a useful example you can insert into your editor.</p>
+        </div>
+        <div class="element-nav" aria-label="Navigate elements">
+          <button class="button" type="button" id="previous-element" aria-label="Previous HTML element">← Previous</button>
+          <button class="button" type="button" id="next-element" aria-label="Next HTML element">Next →</button>
+        </div>
+      </div>
+      <div class="reference-tools">
+        <label for="element-search" class="visually-hidden">Search HTML elements</label>
+        <input class="search-input" id="element-search" type="search" placeholder="Search by element, purpose, or category…" autocomplete="off">
+        <div class="filters" id="category-filters" role="group" aria-label="Filter HTML elements by category"></div>
+      </div>
+      <div class="catalog-meta"><span id="catalog-count" aria-live="polite"></span><span>Select an element to view its example</span></div>
+      <div class="catalog" id="element-catalog" aria-label="HTML elements"></div>
+      <div class="element-details" id="element-details" aria-live="polite">
+        <div><h4 id="selected-tag">Choose an HTML element</h4><p id="selected-description">Descriptions and examples help you explore what each element is for.</p><a class="element-reference-link" id="element-reference-link" target="_blank" rel="noopener noreferrer" hidden>MDN reference</a></div>
+        <button class="button" id="insert-example" type="button" disabled>Insert example</button>
+      </div>
+      <details class="standards-extras">
+        <summary>Obsolete, non-standard, experimental, SVG, and MathML references</summary>
+        <h4>Obsolete or deprecated HTML elements — do not use for new pages</h4>
+        <p><code>&lt;acronym&gt;</code>, <code>&lt;applet&gt;</code>, <code>&lt;basefont&gt;</code>, <code>&lt;big&gt;</code>, <code>&lt;center&gt;</code>, <code>&lt;command&gt;</code>, <code>&lt;content&gt;</code>, <code>&lt;dir&gt;</code>, <code>&lt;font&gt;</code>, <code>&lt;frame&gt;</code>, <code>&lt;frameset&gt;</code>, <code>&lt;isindex&gt;</code>, <code>&lt;keygen&gt;</code>, <code>&lt;listing&gt;</code>, <code>&lt;menuitem&gt;</code>, <code>&lt;nextid&gt;</code>, <code>&lt;noembed&gt;</code>, <code>&lt;noframes&gt;</code>, <code>&lt;param&gt;</code>, <code>&lt;plaintext&gt;</code>, <code>&lt;rb&gt;</code>, <code>&lt;rtc&gt;</code>, <code>&lt;shadow&gt;</code>, <code>&lt;strike&gt;</code>, <code>&lt;tt&gt;</code>, and <code>&lt;xmp&gt;</code> are obsolete or deprecated. Use current semantic HTML, CSS, <code>&lt;abbr&gt;</code>, <code>&lt;del&gt;</code>, or <code>&lt;s&gt;</code> as appropriate.</p>
+        <h4>Non-standard legacy elements — proprietary or inconsistently implemented</h4>
+        <p><code>&lt;bgsound&gt;</code>, <code>&lt;blink&gt;</code>, <code>&lt;marquee&gt;</code>, <code>&lt;multicol&gt;</code>, <code>&lt;nobr&gt;</code>, and <code>&lt;spacer&gt;</code> are not standard HTML elements. Prefer accessible HTML and CSS instead.</p>
+        <h4>Experimental — not part of the standard HTML element set</h4>
+        <p><code>&lt;fencedframe&gt;</code>, <code>&lt;geolocation&gt;</code>, and <code>&lt;portal&gt;</code> have experimental or limited browser availability. Do not rely on them for cross-browser content.</p>
+        <h4>Foreign content — separate markup vocabularies, not HTML elements</h4>
+        <p>SVG example: <code>&lt;svg viewBox="0 0 80 50"&gt;&lt;circle cx="25" cy="25" r="18" fill="royalblue"&gt;&lt;/circle&gt;&lt;/svg&gt;</code></p>
+        <p>MathML example: <code>&lt;math&gt;&lt;mfrac&gt;&lt;mi&gt;a&lt;/mi&gt;&lt;mi&gt;b&lt;/mi&gt;&lt;/mfrac&gt;&lt;/math&gt;</code></p>
+      </details>
+      <aside class="standards-note">
+        <strong>Standards note:</strong> the main catalog lists current standard HTML elements; browser support and behavior can vary. The customizable-select <code>&lt;selectedcontent&gt;</code> element is included, but its support is still evolving. Non-standard and obsolete items are kept separate above.
+        <br>References: <a href="https://html.spec.whatwg.org/multipage/indices.html#elements-3" target="_blank" rel="noreferrer">WHATWG HTML Living Standard</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements" target="_blank" rel="noreferrer">MDN HTML elements</a>
+        <br>Preview code runs in an isolated sandbox. Avoid placing sensitive information in examples or relying on external resources that may be blocked.
+      </aside>
+    </section>
   </main>
 
   <script>
     "use strict";
-
-    const standard = (tag, category, description, example) => ({ tag, category, description, example, status: "standard" });
-    const standards = [
-      standard("a", "Links & media", "Creates a hyperlink to another page or a location in the current page.", '<a href="https://example.com">Visit Example</a>'),
-      standard("abbr", "Text", "Marks an abbreviation; the title attribute can provide its expanded meaning.", '<abbr title="HyperText Markup Language">HTML</abbr>'),
-      standard("address", "Sections", "Provides contact information for the nearest article or the whole page.", '<address>Contact the author at <a href="mailto:hello@example.com">hello@example.com</a>.</address>'),
-      standard("area", "Links & media", "Defines a clickable region inside an image map; pair it with a mapped image.", '<img src="https://placehold.co/320x120?text=Choose+a+shape" alt="A sample map with two choices" usemap="#choices"><map name="choices"><area shape="rect" coords="0,0,160,120" href="#first" alt="First choice"><area shape="rect" coords="160,0,320,120" href="#second" alt="Second choice"></map><p id="first">First choice</p><p id="second">Second choice</p>'),
-      standard("article", "Sections", "Represents self-contained content that could be reused or syndicated.", '<article><h2>Field notes</h2><p>A short, independent story belongs in an article.</p></article>'),
-      standard("aside", "Sections", "Contains complementary content, such as a sidebar or related links.", '<aside><h2>Related tip</h2><p>Keep supporting information close to its topic.</p></aside>'),
-      standard("audio", "Links & media", "Embeds sound; controls expose playback, while fallback text helps unsupported browsers.", '<audio controls><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mpeg">Your browser cannot play this audio.</audio>'),
-      standard("b", "Text", "Draws attention to text without implying extra importance.", '<p>Bring your <b>field notebook</b> to the lesson.</p>'),
-      standard("base", "Document metadata", "Sets the base URL for relative links in a document; belongs in the document head.", '<!-- In <head>: <base href="https://example.com/lessons/"> -->'),
-      standard("bdi", "Text", "Isolates text whose writing direction may differ from surrounding content.", '<p>New comment: <bdi>مرحبا</bdi></p>'),
-      standard("bdo", "Text", "Overrides the bidirectional text algorithm for a short text span.", '<p>Forced right-to-left: <bdo dir="rtl">HTML lesson</bdo></p>'),
-      standard("blockquote", "Text", "Marks an extended quotation, optionally attributing its source with cite.", '<blockquote cite="https://example.com/"><p>Learning by building makes ideas memorable.</p></blockquote>'),
-      standard("body", "Document structure", "Contains the document's visible content; the editor preview supplies the body wrapper.", '<body><h1>A page body</h1><p>Visible document content.</p></body>'),
-      standard("br", "Text", "Creates a line break within text, such as a postal address or poem.", '<p>12 Market Street<br>Springfield</p>'),
-      standard("button", "Forms & controls", "Creates an interactive button; choose its type explicitly to avoid accidental form submission.", '<button type="button" onclick="this.textContent=\'Clicked!\'">Click me</button>'),
-      standard("canvas", "Embedded content", "Provides a scriptable drawing surface; the fallback content remains useful without canvas.", '<canvas id="drawing" width="240" height="90">A simple drawing of a blue circle.</canvas><script>const c=document.getElementById("drawing").getContext("2d");c.fillStyle="#2563eb";c.beginPath();c.arc(45,45,32,0,Math.PI*2);c.fill();<\/script>'),
-      standard("caption", "Tables", "Gives a table a visible title or concise description.", '<table><caption>Workshop attendance</caption><tr><th scope="col">Name</th><th scope="col">Days</th></tr><tr><td>Sam</td><td>3</td></tr></table>'),
-      standard("cite", "Text", "Marks the title of a creative work, such as a book, film, or article.", '<p>We discussed <cite>The Little Prince</cite> in class.</p>'),
-      standard("code", "Text", "Marks a short fragment of computer code.", '<p>Use <code>npm run build</code> to build the project.</p>'),
-      standard("col", "Tables", "Applies shared column properties to selected table columns.", '<table><colgroup><col style="background:#eaf2ff"><col></colgroup><tr><th>Topic</th><th>Time</th></tr><tr><td>HTML</td><td>20 min</td></tr></table>'),
-      standard("colgroup", "Tables", "Groups table columns so shared formatting can be applied.", '<table><colgroup><col span="1" style="background:#eaf2ff"><col></colgroup><tr><th>Topic</th><th>Time</th></tr><tr><td>HTML</td><td>20 min</td></tr></table>'),
-      standard("data", "Text", "Associates a machine-readable value with a human-readable label.", '<p>Product: <data value="SKU-204">Notebook</data></p>'),
-      standard("datalist", "Forms & controls", "Provides suggested options for an input while still allowing other values.", '<label for="city">Choose a city</label><input id="city" list="cities"><datalist id="cities"><option value="London"><option value="Tokyo"><option value="Nairobi"></datalist>'),
-      standard("dd", "Lists", "Provides the description or value for a term in a description list.", '<dl><dt>Browser</dt><dd>Software used to view web pages.</dd></dl>'),
-      standard("del", "Text", "Marks content removed from a document, optionally recording when it changed.", '<p>Meet at <del datetime="2025-04-02">9:00</del> <ins datetime="2025-04-02">9:30</ins>.</p>'),
-      standard("details", "Forms & controls", "Creates a disclosure widget; its summary is visible while details start collapsed.", '<details><summary>Show the answer</summary><p>Semantic HTML describes what content means.</p></details>'),
-      standard("dfn", "Text", "Marks the defining instance of a term in its surrounding context.", '<p><dfn>Responsive design</dfn> adapts a layout to different viewports.</p>'),
-      standard("dialog", "Forms & controls", "Represents a dialog; the open attribute shows it without scripting.", '<dialog open><p>This is an open dialog example.</p></dialog>'),
-      standard("div", "Grouping", "A generic container for grouping content when no semantic element fits.", '<div class="notice"><strong>Tip:</strong> Use a semantic element when one describes the content.</div>'),
-      standard("dl", "Lists", "Groups terms and their descriptions, such as a glossary or key-value list.", '<dl><dt>HTML</dt><dd>Structures web content.</dd><dt>CSS</dt><dd>Styles web content.</dd></dl>'),
-      standard("dt", "Lists", "Names a term in a description list; one or more dd elements describe it.", '<dl><dt>CSS</dt><dd>A language for styling documents.</dd></dl>'),
-      standard("em", "Text", "Adds stress emphasis that can change the meaning of a sentence.", '<p>I <em>really</em> want to learn semantic HTML.</p>'),
-      standard("embed", "Embedded content", "Embeds external content; use only trusted resources and provide an accessible alternative.", '<embed src="https://example.com/sample.pdf" type="application/pdf" width="100%" height="220"><p><a href="https://example.com/sample.pdf">Open the document</a></p>'),
-      standard("fieldset", "Forms & controls", "Groups related controls in a form; a legend labels the group.", '<fieldset><legend>Contact preference</legend><label><input type="radio" name="contact" value="email"> Email</label> <label><input type="radio" name="contact" value="phone"> Phone</label></fieldset>'),
-      standard("figcaption", "Grouping", "Provides a caption or legend for the contents of its figure.", '<figure><img src="https://placehold.co/320x120?text=Sunrise" alt="Sunrise over a calm lake"><figcaption>A quiet morning by the lake.</figcaption></figure>'),
-      standard("figure", "Grouping", "Groups self-contained media or content, optionally with a figcaption.", '<figure><img src="https://placehold.co/320x120?text=Sunrise" alt="Sunrise over a calm lake"><figcaption>Sunrise at the lake.</figcaption></figure>'),
-      standard("footer", "Sections", "Contains footer information for its nearest section or the page.", '<footer><small>Lesson updated 12 June 2025</small></footer>'),
-      standard("form", "Forms & controls", "Groups controls that submit information; this example prevents navigation on submit.", '<form onsubmit="event.preventDefault();this.querySelector(\'output\').textContent=\'Thanks, \'+this.elements.name.value+\'!\'"><label>Name <input name="name" required></label> <button>Join</button> <output></output></form>'),
-      standard("h1", "Sections", "Introduces the main heading of a section; headings should reflect the document outline.", '<h1>Welcome to the course</h1>'),
-      standard("h2", "Sections", "Introduces a second-level heading within the current section.", '<h2>Start with a simple page</h2>'),
-      standard("h3", "Sections", "Introduces a subsection beneath an h2 heading.", '<h3>Write your first element</h3>'),
-      standard("h4", "Sections", "Introduces a subsection beneath an h3 heading.", '<h4>Check the result</h4>'),
-      standard("h5", "Sections", "Introduces a subsection beneath an h4 heading; use heading levels in order.", '<h5>Small detail</h5>'),
-      standard("h6", "Sections", "Introduces a subsection beneath an h5 heading; avoid choosing it only for its visual size.", '<h6>Further reading</h6>'),
-      standard("head", "Document structure", "Contains document metadata, styles, and resource links; the preview builds its own head.", '<head><meta charset="utf-8"><title>My lesson</title></head>'),
-      standard("header", "Sections", "Contains introductory or navigational content for a page or section.", '<header><p>HTML Complete Course</p><h2>Lesson 1: Structure</h2></header>'),
-      standard("hgroup", "Sections", "Groups a heading with related subtitle or tagline content.", '<hgroup><h2>Web foundations</h2><p>Build a strong start.</p></hgroup>'),
-      standard("hr", "Grouping", "Represents a thematic break between paragraphs or sections.", '<p>Chapter one: Structure</p><hr><p>Chapter two: Meaning</p>'),
-      standard("html", "Document structure", "The root element of a complete HTML document; the preview wraps body markup for you.", '<!doctype html><html lang="en"><head><title>Example page</title></head><body><p>Document content</p></body></html>'),
-      standard("i", "Text", "Marks text set apart from prose, such as a technical term or phrase in another language.", '<p>The word <i lang="fr">bonjour</i> means hello.</p>'),
-      standard("iframe", "Embedded content", "Embeds another browsing context; sandbox untrusted content and give the frame a title.", '<iframe title="Example domain" src="https://example.com" width="320" height="160" sandbox></iframe>'),
-      standard("img", "Links & media", "Embeds an image; provide meaningful alternative text, or empty alt text if decorative.", '<img src="https://placehold.co/320x140?text=Learning+by+doing" alt="A sample banner for a learning project">'),
-      standard("input", "Forms & controls", "Creates a form control; choose an appropriate type and associate it with a label.", '<label for="email">Email address</label> <input id="email" type="email" placeholder="you@example.com">'),
-      standard("ins", "Text", "Marks content added to a document, optionally recording when it changed.", '<p>Meet at <del>9:00</del> <ins datetime="2025-04-02">9:30</ins>.</p>'),
-      standard("kbd", "Text", "Marks user input, such as a keyboard shortcut.", '<p>Save your work with <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>'),
-      standard("label", "Forms & controls", "Gives a form control an accessible name; use for or nest the control.", '<label for="nickname">Your nickname</label> <input id="nickname" placeholder="Sky">'),
-      standard("legend", "Forms & controls", "Provides a caption for the controls grouped by a fieldset.", '<fieldset><legend>Choose a level</legend><label><input type="radio" name="level"> Beginner</label></fieldset>'),
-      standard("li", "Lists", "Represents an item in an ordered list, unordered list, or menu.", '<ul><li>Plan the page</li><li>Write the markup</li><li>Test it</li></ul>'),
-      standard("link", "Document metadata", "Links the document to an external resource such as a stylesheet; belongs in the document head.", '<!-- In <head>: <link rel="stylesheet" href="styles.css"> -->'),
-      standard("main", "Sections", "Identifies the page's primary content; typically use one visible main element per page.", '<main><h1>Course overview</h1><p>Start learning at your own pace.</p></main>'),
-      standard("map", "Links & media", "Defines an image map containing one or more clickable area elements.", '<img src="https://placehold.co/320x120?text=Map+areas" alt="Two areas in a sample image" usemap="#sample-map"><map name="sample-map"><area shape="rect" coords="0,0,160,120" href="#left" alt="Left area"><area shape="rect" coords="160,0,320,120" href="#right" alt="Right area"></map>'),
-      standard("mark", "Text", "Highlights text relevant to the current context, such as a search match.", '<p>Search result: <mark>semantic HTML</mark> basics.</p>'),
-      standard("menu", "Lists", "Represents a list of commands or items; commonly behaves like an unordered list.", '<menu><li><button type="button">Save draft</button></li><li><button type="button">Preview</button></li></menu>'),
-      standard("meta", "Document metadata", "Provides document metadata such as character encoding or a description; belongs in the document head.", '<!-- In <head>: <meta name="description" content="A concise page summary"> -->'),
-      standard("meter", "Forms & controls", "Shows a scalar value within a known range, such as a score or disk usage.", '<label for="score">Quiz score</label> <meter id="score" min="0" max="100" value="82">82%</meter>'),
-      standard("nav", "Sections", "Groups major navigation links for a page or section.", '<nav aria-label="Course"><a href="#lessons">Lessons</a> · <a href="#resources">Resources</a></nav>'),
-      standard("noscript", "Scripting", "Provides fallback content when scripting is disabled in the browser.", '<noscript><p>JavaScript is disabled; the written lesson is still available.</p></noscript>'),
-      standard("object", "Embedded content", "Embeds an external resource with fallback content; prefer a link when embedding is unnecessary.", '<object data="https://example.com/sample.pdf" type="application/pdf" width="100%" height="180"><a href="https://example.com/sample.pdf">Open the sample document</a></object>'),
-      standard("ol", "Lists", "Represents an ordered list when sequence or ranking matters.", '<ol><li>Open the editor</li><li>Write a heading</li><li>Run the preview</li></ol>'),
-      standard("optgroup", "Forms & controls", "Groups related options inside a select control.", '<label for="topic">Topic</label> <select id="topic"><optgroup label="Foundations"><option>HTML</option><option>CSS</option></optgroup><optgroup label="Programming"><option>JavaScript</option></optgroup></select>'),
-      standard("option", "Forms & controls", "Defines one selectable choice in a select, datalist, or optgroup.", '<label for="language">Language</label> <select id="language"><option value="html">HTML</option><option value="css">CSS</option></select>'),
-      standard("output", "Forms & controls", "Displays the result of a calculation or user action.", '<label for="quantity">Tickets</label> <input id="quantity" type="number" value="2" min="1" oninput="document.getElementById(\'total\').value=this.value*12"> <output id="total" for="quantity">24</output> USD'),
-      standard("p", "Grouping", "Represents a paragraph of text.", '<p>Good pages start with clear, well-structured content.</p>'),
-      standard("picture", "Links & media", "Offers alternative image sources for responsive images or different formats.", '<picture><source media="(max-width: 600px)" srcset="https://placehold.co/320x120/2563eb/ffffff?text=Small"><img src="https://placehold.co/640x180/0f766e/ffffff?text=Responsive+image" alt="A responsive sample banner"></picture>'),
-      standard("pre", "Grouping", "Preserves whitespace in a block of preformatted text, such as a code sample.", '<pre><code>const greeting = "Hello";\nconsole.log(greeting);</code></pre>'),
-      standard("progress", "Forms & controls", "Shows progress toward a task's completion; add a label for context.", '<label for="lesson-progress">Lesson progress</label> <progress id="lesson-progress" value="3" max="5">3 of 5</progress>'),
-      standard("q", "Text", "Marks a short inline quotation; browsers typically add quotation marks.", '<p>The guide says <q>practice a little every day</q>.</p>'),
-      standard("rp", "Text", "Provides fallback punctuation for ruby annotations in browsers without ruby support.", '<ruby>漢 <rp>(</rp><rt>kan</rt><rp>)</rp></ruby>'),
-      standard("rt", "Text", "Provides the pronunciation or annotation text in a ruby annotation.", '<ruby>漢<rt>kan</rt></ruby>'),
-      standard("ruby", "Text", "Represents a ruby annotation, commonly used for pronunciation guidance.", '<ruby>東京<rt>とうきょう</rt></ruby>'),
-      standard("s", "Text", "Marks information that is no longer accurate or relevant, not an edit history.", '<p><s>Early-bird offer ended</s> Standard tickets are available.</p>'),
-      standard("samp", "Text", "Marks sample output from a computer program.", '<p>Terminal response: <samp>Build completed successfully.</samp></p>'),
-      standard("script", "Scripting", "Embeds or references executable code; this example logs a message in the isolated preview.", '<script>console.log("Hello from the example");<\/script>'),
-      standard("search", "Sections", "Represents a region containing search or filtering controls.", '<search><form onsubmit="event.preventDefault()"><label for="site-query">Search lessons</label> <input id="site-query" type="search"><button>Search</button></form></search>'),
-      standard("section", "Sections", "Groups a thematic part of a page, usually with a heading.", '<section><h2>What you will learn</h2><p>Build pages with meaningful structure.</p></section>'),
-      standard("select", "Forms & controls", "Provides a menu of choices; give the control a programmatic label.", '<label for="difficulty">Difficulty</label> <select id="difficulty"><option>Beginner</option><option>Intermediate</option></select>'),
-      standard("selectedcontent", "Forms & controls", "Displays the selected option's content in a customizable select button; support is still evolving across browsers.", '<select><button><selectedcontent></selectedcontent></button><option>Choose a topic</option><option>HTML foundations</option><option>CSS layout</option></select>'),
-      standard("slot", "Web components", "Defines a placeholder in a web component's shadow tree for assigned content.", '<!-- Used inside a custom element shadow root: <slot name="title">Default title</slot> -->'),
-      standard("small", "Text", "Represents side comments or small print, such as legal or copyright text.", '<small>Copyright © 2025 Learning Studio.</small>'),
-      standard("source", "Links & media", "Offers an alternative media or image source inside picture, audio, or video.", '<picture><source media="(max-width: 600px)" srcset="https://placehold.co/320x120?text=Small"><img src="https://placehold.co/640x180?text=Large+image" alt="Responsive source example"></picture>'),
-      standard("span", "Grouping", "A generic inline container for phrasing content when no semantic element fits.", '<p>Current status: <span style="color:seagreen">ready to learn</span>.</p>'),
-      standard("strong", "Text", "Indicates strong importance, seriousness, or urgency.", '<p><strong>Save your work before closing the page.</strong></p>'),
-      standard("style", "Document metadata", "Contains CSS rules for a document; the preview provides a separate CSS editor.", '<!-- In <head>: <style>h1 { color: royalblue; }</style> -->'),
-      standard("sub", "Text", "Marks subscript text, commonly used in chemical formulas.", '<p>Water is H<sub>2</sub>O.</p>'),
-      standard("summary", "Forms & controls", "Provides the visible label for a details disclosure widget.", '<details><summary>Why use semantic HTML?</summary><p>It communicates meaning to browsers and assistive technology.</p></details>'),
-      standard("sup", "Text", "Marks superscript text, commonly used for exponents or footnotes.", '<p>Area = 4 m<sup>2</sup>.</p>'),
-      standard("table", "Tables", "Represents tabular data; use headers and captions to explain relationships.", '<table><caption>Weekly practice</caption><thead><tr><th scope="col">Day</th><th scope="col">Minutes</th></tr></thead><tbody><tr><th scope="row">Monday</th><td>20</td></tr></tbody></table>'),
-      standard("tbody", "Tables", "Groups the primary rows of data in a table.", '<table><thead><tr><th>Task</th></tr></thead><tbody><tr><td>Write semantic markup</td></tr></tbody></table>'),
-      standard("td", "Tables", "Represents a data cell in a table row.", '<table><tr><th scope="col">Topic</th><td>HTML</td></tr></table>'),
-      standard("template", "Web components", "Stores inert HTML that scripts can clone and render later.", '<template id="card-template"><article class="card"><h2></h2><p></p></article></template><div id="cards"></div><script>const t=document.getElementById("card-template");const card=t.content.cloneNode(true);card.querySelector("h2").textContent="Lesson card";card.querySelector("p").textContent="Cloned from a template.";document.getElementById("cards").append(card);<\/script>'),
-      standard("textarea", "Forms & controls", "Creates a multiline text input; label it and set a useful row count.", '<label for="reflection">Lesson reflection</label><br><textarea id="reflection" rows="3" placeholder="What did you learn?"></textarea>'),
-      standard("tfoot", "Tables", "Groups summary rows at the end of a table, such as totals.", '<table><tbody><tr><th scope="row">Subtotal</th><td>$12</td></tr></tbody><tfoot><tr><th scope="row">Total</th><td>$12</td></tr></tfoot></table>'),
-      standard("th", "Tables", "Represents a table header cell; set scope when it clarifies row or column relationships.", '<table><tr><th scope="col">Course</th><th scope="col">Length</th></tr><tr><td>HTML basics</td><td>1 hour</td></tr></table>'),
-      standard("thead", "Tables", "Groups header rows in a table so their purpose is clear.", '<table><thead><tr><th scope="col">Ingredient</th><th scope="col">Amount</th></tr></thead><tbody><tr><td>Flour</td><td>2 cups</td></tr></tbody></table>'),
-      standard("time", "Text", "Represents a date or time, with a machine-readable datetime value when appropriate.", '<p>Next class: <time datetime="2025-06-12T10:00">June 12 at 10:00</time>.</p>'),
-      standard("title", "Document metadata", "Sets the page title shown in browser tabs and bookmarks; belongs in the document head.", '<!-- In <head>: <title>My learning page</title> -->'),
-      standard("tr", "Tables", "Represents one row of cells in a table.", '<table><tr><th scope="row">Today</th><td>Practice tables</td></tr></table>'),
-      standard("track", "Links & media", "Adds timed text such as captions to audio or video media.", '<video controls width="320" poster="https://placehold.co/320x180?text=Video"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English captions" src="captions.vtt" default>Your browser cannot play this video.</video>'),
-      standard("u", "Text", "Marks text with a non-textual annotation, such as a proper name in some languages.", '<p>The <u>Jensen</u> family joined the workshop.</p>'),
-      standard("ul", "Lists", "Represents a list whose order does not change its meaning.", '<ul><li>Notebook</li><li>Pencil</li><li>Curiosity</li></ul>'),
-      standard("var", "Text", "Marks a variable name in a mathematical expression or programming context.", '<p>The equation <var>area</var> = <var>width</var> × <var>height</var> uses two variables.</p>'),
-      standard("video", "Links & media", "Embeds video playback; provide controls and fallback text or captions when available.", '<video controls width="320" poster="https://placehold.co/320x180?text=Video"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">Your browser cannot play this video.</video>'),
-      standard("wbr", "Text", "Suggests an optional line-break opportunity within a long word or URL.", '<p>Try a long identifier: super<wbr>califragilistic<wbr>expialidocious.</p>')
+    const starter = {
+      html: `<main class="card">
+  <p class="eyebrow">A tiny first project</p>
+  <h1>Hello, web!</h1>
+  <p>Edit this page and watch your changes appear here.</p>
+  <button id="hello-button" type="button">Say hello</button>
+  <p id="message" aria-live="polite"></p>
+</main>`,
+      css: `body {
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: #f0f5ff;
+  color: #19243a;
+}
+.card {
+  width: min(440px, calc(100% - 40px));
+  padding: 32px;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 35px #19243a20;
+}
+.eyebrow { color: #486fbd; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+button { padding: 10px 16px; border: 0; border-radius: 8px; background: #315fc2; color: white; cursor: pointer; }`,
+      js: `document.querySelector("#hello-button").addEventListener("click", () => {
+  document.querySelector("#message").textContent = "Great work — your JavaScript is running!";
+});
+console.log("Welcome to HTML Live Studio.");`
+    };
+    const fields = {
+      html: document.querySelector("#editor-html"),
+      css: document.querySelector("#editor-css"),
+      js: document.querySelector("#editor-js")
+    };
+    const preview = document.querySelector("#preview");
+    const status = document.querySelector("#preview-status");
+    const consoleOutput = document.querySelector("#console-output");
+    const catalogNode = document.querySelector("#element-catalog");
+    const search = document.querySelector("#element-search");
+    const categories = ["All", "Document", "Sectioning", "Text", "Inline text", "Media", "Embedded", "Forms", "Tables", "Interactive", "Metadata"];
+    const examples = [
+      ["a","Text","Links to a page or a location. Use descriptive link text.","<a href=\"https://example.com\">Visit Example</a>"],
+      ["abbr","Inline text","Marks an abbreviation; the title can provide its expansion.","<abbr title=\"Hypertext Markup Language\">HTML</abbr>"],
+      ["address","Sectioning","Contact information for the nearest article or page.","<address>Contact <a href=\"mailto:hello@example.com\">hello@example.com</a></address>"],
+      ["area","Media","Defines a clickable region in an image map; pair it with a named map and image.","<img src=\"map.jpg\" usemap=\"#places\" alt=\"Map of places\"><map name=\"places\"><area shape=\"rect\" coords=\"0,0,80,80\" href=\"#north\" alt=\"North area\"></map>"],
+      ["article","Sectioning","A self-contained item that could stand on its own, such as a post.","<article><h2>Field notes</h2><p>Small observations from today's walk.</p></article>"],
+      ["aside","Sectioning","Related but separate content, such as a sidebar or note.","<aside><strong>Tip:</strong> Save your work often.</aside>"],
+      ["audio","Media","Embeds sound; provide controls and fallback text or captions where appropriate.","<audio controls src=\"sound.mp3\">Your browser does not support audio.</audio>"],
+      ["b","Inline text","Draws attention to text without implying extra importance.","<p>New: <b>weekend workshops</b> now open.</p>"],
+      ["base","Metadata","Sets the base URL for relative URLs in the document; belongs in head.","<base href=\"https://example.com/course/\">"],
+      ["bdi","Inline text","Isolates text whose direction may differ from surrounding content.","<p>Score: <bdi>إيهاب</bdi> — 3 points</p>"],
+      ["bdo","Inline text","Overrides text direction; use dir=\"ltr\" or dir=\"rtl\" explicitly.","<bdo dir=\"rtl\">This text is right to left</bdo>"],
+      ["blockquote","Text","A quotation from another source, optionally with a citation URL.","<blockquote cite=\"https://example.com/essay\"><p>Curiosity is a great place to begin.</p></blockquote>"],
+      ["body","Document","Contains the document's visible content; browsers create it if omitted.","<body><main><h1>Page content</h1></main></body>"],
+      ["br","Text","Creates a line break within content where a line break matters.","<p>221B Baker Street<br>London</p>"],
+      ["button","Forms","An interactive button; set its type to avoid accidental form submission.","<button type=\"button\">Save draft</button>"],
+      ["canvas","Embedded","A scriptable drawing surface; include accessible fallback content.","<canvas id=\"chart\" width=\"240\" height=\"100\">Chart of monthly visitors</canvas>"],
+      ["caption","Tables","Gives a data table a visible title; place it directly inside table.","<table><caption>Weekly steps</caption><tr><th scope=\"col\">Day</th><th scope=\"col\">Steps</th></tr><tr><td>Mon</td><td>8,240</td></tr></table>"],
+      ["cite","Inline text","Names the title of a cited creative work, not a person's name.","<p><cite>Kindred</cite> is a novel by Octavia Butler.</p>"],
+      ["code","Inline text","Marks a fragment of computer code.","<p>Run <code>npm test</code> before you commit.</p>"],
+      ["col","Tables","Defines column properties for a table; place inside colgroup.","<table><colgroup><col><col span=\"2\"></colgroup><tr><td>Item</td><td>Price</td><td>Stock</td></tr></table>"],
+      ["colgroup","Tables","Groups table columns so shared column formatting can be applied.","<table><colgroup><col><col span=\"2\"></colgroup><tr><th>Book</th><th>Price</th><th>Stock</th></tr></table>"],
+      ["data","Inline text","Pairs human-readable content with a machine-readable value.","<data value=\"SKU-204\">Blue cotton shirt</data>"],
+      ["datalist","Forms","Provides suggestions for an associated input; suggestions are not required choices.","<label for=\"fruit\">Fruit</label><input id=\"fruit\" list=\"fruit-options\"><datalist id=\"fruit-options\"><option value=\"Apple\"><option value=\"Pear\"></datalist>"],
+      ["dd","Text","Provides the description or value in a description list.","<dl><dt>CSS</dt><dd>Styles the presentation of a document.</dd></dl>"],
+      ["del","Inline text","Marks content removed from a document, optionally with a timestamp.","<p>Price: <del datetime=\"2025-01-01\">$20</del> $15</p>"],
+      ["details","Interactive","Disclosure widget; pair with summary for its visible label.","<details><summary>How does it work?</summary><p>Open this disclosure to read more.</p></details>"],
+      ["dfn","Inline text","Marks the defining instance of a term.","<p><dfn>Responsive design</dfn> adapts a layout to its viewing context.</p>"],
+      ["dialog","Interactive","Represents a dialog; use showModal() for a modal dialog.","<dialog open><p>Changes saved successfully.</p><form method=\"dialog\"><button>Close</button></form></dialog>"],
+      ["div","Sectioning","A generic container; use semantic elements when they describe the content better.","<div class=\"notice\"><strong>Note:</strong> Your changes are saved locally.</div>"],
+      ["dl","Text","A description list of terms and their associated descriptions.","<dl><dt>HTML</dt><dd>Structures web content.</dd><dt>CSS</dt><dd>Styles web content.</dd></dl>"],
+      ["dt","Text","Names a term or label in a description list.","<dl><dt>HTTP</dt><dd>A protocol for transferring web resources.</dd></dl>"],
+      ["em","Inline text","Adds stress emphasis that can change a sentence's meaning.","<p>I <em>really</em> want to learn how this works.</p>"],
+      ["embed","Embedded","Embeds external content; prefer purpose-built media elements when available.","<embed src=\"document.pdf\" type=\"application/pdf\" width=\"320\" height=\"220\">"],
+      ["fieldset","Forms","Groups related form controls, commonly with a legend.","<fieldset><legend>Contact preferences</legend><label><input type=\"checkbox\"> Email me updates</label></fieldset>"],
+      ["figcaption","Sectioning","Captions or describes the content of its parent figure.","<figure><img src=\"garden.jpg\" alt=\"Tomato plants in a garden\"><figcaption>Tomatoes growing in early summer.</figcaption></figure>"],
+      ["figure","Sectioning","Self-contained content, such as an illustration, diagram, or code example.","<figure><img src=\"garden.jpg\" alt=\"Tomato plants in a garden\"><figcaption>Early summer harvest.</figcaption></figure>"],
+      ["footer","Sectioning","Footer for its nearest sectioning content or the page.","<footer><p>© 2025 Garden Journal</p></footer>"],
+      ["form","Forms","Groups controls for submitting information; choose a suitable action and method.","<form action=\"/search\" method=\"get\"><label for=\"q\">Search</label><input id=\"q\" name=\"q\"><button>Search</button></form>"],
+      ["h1","Sectioning","A top-level heading; use headings in a logical document hierarchy.","<h1>Build a tiny garden</h1>"],
+      ["h2","Sectioning","A second-level heading for a major subsection.","<h2>Choose your seeds</h2>"],
+      ["h3","Sectioning","A third-level heading for a subsection within an h2 section.","<h3>Sunny locations</h3>"],
+      ["h4","Sectioning","A fourth-level heading for a nested subsection.","<h4>Balcony planters</h4>"],
+      ["h5","Sectioning","A fifth-level heading; avoid skipping levels just to change font size.","<h5>Watering schedule</h5>"],
+      ["h6","Sectioning","A sixth-level heading, the deepest heading level in HTML.","<h6>Extra reading</h6>"],
+      ["head","Document","Contains document metadata and resource links, not visible page content.","<head><meta charset=\"utf-8\"><title>Garden Journal</title></head>"],
+      ["header","Sectioning","Introductory content or navigation for a page or section.","<header><p>Garden Journal</p><nav><a href=\"#notes\">Notes</a></nav></header>"],
+      ["hgroup","Sectioning","Groups a heading with related secondary text, such as a subtitle.","<hgroup><h1>Field Notes</h1><p>A gardener's seasonal journal</p></hgroup>"],
+      ["hr","Text","A thematic break between paragraphs or sections, not just a decorative line.","<p>Morning observations.</p><hr><p>Afternoon observations.</p>"],
+      ["html","Document","Root element of an HTML document; set its language for accessibility.","<html lang=\"en\"><head><title>Example</title></head><body><p>Hello</p></body></html>"],
+      ["i","Inline text","Marks text in an alternate voice or mood, such as a technical term.","<p>The word <i lang=\"la\">in vitro</i> is Latin.</p>"],
+      ["iframe","Embedded","Embeds another browsing context; sandbox untrusted embedded content.","<iframe title=\"Example page\" src=\"https://example.com\" width=\"320\" height=\"180\"></iframe>"],
+      ["img","Media","Embeds an image; write concise alternative text for meaningful images.","<img src=\"sunrise.jpg\" alt=\"Sunrise over a quiet lake\" width=\"480\">"],
+      ["input","Forms","Creates a form control; choose its type (such as email) and label to define its purpose.","<label for=\"email\">Email address</label><input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\">"],
+      ["ins","Inline text","Marks content added to a document, optionally with a timestamp.","<p>Meet at <ins datetime=\"2025-02-10\">the library</ins>.</p>"],
+      ["kbd","Inline text","Indicates user input, often a keyboard shortcut.","<p>Save your work with <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>"],
+      ["label","Forms","Names a form control; connect it with for and the control's id.","<label for=\"name\">Your name</label><input id=\"name\" name=\"name\">"],
+      ["legend","Forms","Provides a caption for its parent fieldset.","<fieldset><legend>Shipping address</legend><label for=\"city\">City</label><input id=\"city\"></fieldset>"],
+      ["li","Text","An item in an ordered list, unordered list, or menu.","<ul><li>Plan the page</li><li>Write the markup</li></ul>"],
+      ["link","Metadata","Links an external resource such as a stylesheet; belongs in head.","<link rel=\"stylesheet\" href=\"styles.css\">"],
+      ["main","Sectioning","The document's dominant content; generally use one visible main per page.","<main><h1>Course overview</h1><p>Start with the basics.</p></main>"],
+      ["map","Media","Defines a client-side image map that contains one or more area elements.","<img src=\"map.jpg\" usemap=\"#rooms\" alt=\"Floor plan\"><map name=\"rooms\"><area shape=\"rect\" coords=\"0,0,90,90\" href=\"#kitchen\" alt=\"Kitchen\"></map>"],
+      ["mark","Inline text","Highlights text relevant to the reader's current context.","<p>Search results for <mark>semantic HTML</mark>.</p>"],
+      ["menu","Text","A list of commands or items; commonly behaves like an unordered list.","<menu><li><button type=\"button\">Undo</button></li><li><button type=\"button\">Redo</button></li></menu>"],
+      ["meta","Metadata","Provides metadata such as character encoding or viewport settings.","<meta name=\"description\" content=\"A practical guide to growing herbs.\">"],
+      ["meter","Forms","Displays a scalar measurement within a known range, such as storage used.","<label for=\"disk\">Storage used</label><meter id=\"disk\" min=\"0\" max=\"100\" value=\"68\">68%</meter>"],
+      ["nav","Sectioning","A section of major navigation links.","<nav aria-label=\"Course\"><a href=\"#html\">HTML</a> <a href=\"#css\">CSS</a></nav>"],
+      ["noscript","Metadata","Fallback content shown when scripting is disabled.","<noscript><p>Enable JavaScript for the interactive chart.</p></noscript>"],
+      ["object","Embedded","Embeds an external resource with fallback content.","<object data=\"guide.pdf\" type=\"application/pdf\" width=\"320\" height=\"220\"><a href=\"guide.pdf\">Read the guide</a></object>"],
+      ["ol","Text","An ordered list where item sequence matters.","<ol><li>Open the editor</li><li>Write some HTML</li><li>Run the preview</li></ol>"],
+      ["optgroup","Forms","Groups related choices inside a select control.","<select><optgroup label=\"Warm drinks\"><option>Tea</option><option>Cocoa</option></optgroup></select>"],
+      ["option","Forms","A selectable choice inside a select, optgroup, or datalist.","<select aria-label=\"Choose a size\"><option value=\"s\">Small</option><option value=\"l\">Large</option></select>"],
+      ["output","Forms","Displays the result of a calculation or user action.","<form oninput=\"total.value=Number(a.value)+Number(b.value)\"><input id=\"a\" type=\"number\" value=\"2\"><input id=\"b\" type=\"number\" value=\"3\"><output name=\"total\">5</output></form>"],
+      ["p","Text","A paragraph of prose.","<p>Good pages begin with clear, meaningful content.</p>"],
+      ["picture","Media","Offers different image sources for responsive art direction or formats.","<picture><source srcset=\"photo.webp\" type=\"image/webp\"><img src=\"photo.jpg\" alt=\"A mountain path\"></picture>"],
+      ["pre","Text","Preformatted text where whitespace is significant, often paired with code.","<pre><code>const answer = 42;\nconsole.log(answer);</code></pre>"],
+      ["progress","Forms","Shows completion progress for a task.","<label for=\"upload\">Upload progress</label><progress id=\"upload\" max=\"100\" value=\"62\">62%</progress>"],
+      ["q","Inline text","A short inline quotation; browsers may add quotation marks.","<p>They said <q>keep learning by building</q>.</p>"],
+      ["rp","Inline text","Fallback punctuation for ruby annotations in browsers without ruby support.","<ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby>"],
+      ["rt","Inline text","Ruby annotation text, commonly a pronunciation guide.","<ruby>東京<rt>とうきょう</rt></ruby>"],
+      ["ruby","Inline text","Associates a short annotation with base text, often for pronunciation.","<ruby>東京<rt>とうきょう</rt></ruby>"],
+      ["s","Inline text","Marks content that is no longer accurate or relevant.","<p><s>Registration closes Friday</s> Registration extended to Monday.</p>"],
+      ["samp","Inline text","Represents sample output from a computer program.","<p>The program returned <samp>File saved</samp>.</p>"],
+      ["script","Metadata","Embeds or references executable code; keep untrusted code sandboxed.","<script>console.log(\"Hello from a script\");</" + "script>"],
+      ["search","Sectioning","Contains search or filtering controls for a page or section.","<search><form action=\"/search\"><label for=\"search-q\">Search</label><input id=\"search-q\" name=\"q\"><button>Go</button></form></search>"],
+      ["section","Sectioning","A thematic section, usually with a heading.","<section aria-labelledby=\"about-heading\"><h2 id=\"about-heading\">About the course</h2><p>Learn by doing.</p></section>"],
+      ["select","Forms","A control for choosing one or more options.","<label for=\"topic\">Choose a topic</label><select id=\"topic\"><option>HTML</option><option>CSS</option></select>"],
+      ["selectedcontent","Forms","Displays the selected option's content in a customizable select button; support is still evolving across browsers.","<select><button><selectedcontent></selectedcontent></button><option>Choose a topic</option><option>HTML foundations</option><option>CSS layout</option></select>"],
+      ["slot","Embedded","A placeholder in a web component's shadow tree for supplied content.","<my-card><span slot=\"title\">A custom card title</span></my-card>"],
+      ["small","Inline text","Side comments or small print, such as legal or copyright text.","<small>Terms and conditions apply.</small>"],
+      ["source","Media","Supplies an alternative media source for picture, audio, or video.","<video controls><source src=\"lesson.mp4\" type=\"video/mp4\"><p>Download the lesson to watch it.</p></video>"],
+      ["span","Inline text","A generic inline container; use when no more specific element fits.","<p>Your score: <span class=\"score\">98</span> points</p>"],
+      ["strong","Inline text","Indicates strong importance, seriousness, or urgency.","<p><strong>Warning:</strong> Save a copy before continuing.</p>"],
+      ["style","Metadata","Contains CSS for the document; place in head or use a stylesheet link.","<style>.note { color: #315fc2; }</style>"],
+      ["sub","Inline text","Marks subscript text, such as a chemical formula.","<p>Water is H<sub>2</sub>O.</p>"],
+      ["summary","Interactive","The visible label for a details disclosure; first child of details.","<details><summary>Show the answer</summary><p>42</p></details>"],
+      ["sup","Inline text","Marks superscript text, such as an exponent.","<p>Area = 4 m<sup>2</sup>.</p>"],
+      ["table","Tables","Represents tabular data; use headers to describe rows and columns.","<table><caption>Book list</caption><tr><th scope=\"col\">Title</th><th scope=\"col\">Year</th></tr><tr><td>Kindred</td><td>1979</td></tr></table>"],
+      ["tbody","Tables","Groups a table's body rows; browsers may insert it automatically.","<table><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody><tr><td>Draft</td><td>Done</td></tr></tbody></table>"],
+      ["td","Tables","A data cell in a table row.","<table><tr><th scope=\"col\">City</th><th scope=\"col\">Visits</th></tr><tr><td>Oslo</td><td>12</td></tr></table>"],
+      ["template","Metadata","Holds inert markup that can be cloned and used by JavaScript.","<template id=\"notice-template\"><p class=\"notice\">New update</p></template>"],
+      ["textarea","Forms","A multi-line text input; use a label and set rows for a useful size.","<label for=\"comment\">Comment</label><textarea id=\"comment\" name=\"comment\" rows=\"4\"></textarea>"],
+      ["tfoot","Tables","Groups summary rows at the end of a table.","<table><tbody><tr><td>Subtotal</td><td>$8</td></tr></tbody><tfoot><tr><th>Total</th><td>$8</td></tr></tfoot></table>"],
+      ["th","Tables","A header cell; use scope to associate it with row or column data.","<table><tr><th scope=\"col\">Recipe</th><th scope=\"col\">Time</th></tr><tr><td>Soup</td><td>30 min</td></tr></table>"],
+      ["thead","Tables","Groups a table's column-heading rows.","<table><thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Role</th></tr></thead><tbody><tr><td>Ada</td><td>Designer</td></tr></tbody></table>"],
+      ["time","Inline text","Represents a date or time; datetime can provide a machine-readable value.","<time datetime=\"2025-06-01\">June 1, 2025</time>"],
+      ["title","Metadata","Sets the document title shown in browser tabs and other contexts.","<title>My Garden Notes</title>"],
+      ["tr","Tables","A row of table cells.","<table><tr><th scope=\"row\">Monday</th><td>Water the herbs</td></tr></table>"],
+      ["track","Media","Provides timed text such as captions or subtitles for media.","<video controls src=\"lesson.mp4\"><track kind=\"captions\" src=\"captions.vtt\" srclang=\"en\" label=\"English\"></video>"],
+      ["u","Inline text","Marks text with a non-textual annotation, such as a proper name in Chinese.","<p>The name <u lang=\"zh\">书名</u> is underlined here.</p>"],
+      ["ul","Text","A list where item order does not change its meaning.","<ul><li>Apples</li><li>Oats</li><li>Yogurt</li></ul>"],
+      ["var","Inline text","Represents a variable in a mathematical expression or program.","<p>The area is <var>width</var> × <var>height</var>.</p>"],
+      ["video","Media","Embeds video; provide controls and captions for spoken content.","<video controls width=\"360\" poster=\"preview.jpg\"><source src=\"lesson.mp4\" type=\"video/mp4\"><p>Your browser cannot play this video.</p></video>"],
+      ["wbr","Inline text","Suggests a possible line-break opportunity in a long word or URL.","<p>averylongidentifier<wbr>thatcanbreak<wbr>nicely</p>"]
     ];
 
-    const legacy = [
-      { tag: "acronym", label: "Obsolete", description: "Use abbr instead; acronym is not conforming in modern HTML.", example: '<abbr title="World Wide Web">WWW</abbr>' },
-      { tag: "applet", label: "Obsolete", description: "Java applets are unsupported; use modern embedded web technologies.", example: '<p>Replace applets with accessible HTML, CSS, and JavaScript.</p>' },
-      { tag: "basefont", label: "Obsolete", description: "Use CSS font properties instead.", example: '<p style="font-family:system-ui">Style text with CSS.</p>' },
-      { tag: "bgsound", label: "Non-standard", description: "A proprietary legacy element; use audio with explicit user controls.", example: '<audio controls><source src="audio.mp3" type="audio/mpeg">Audio is unavailable.</audio>' },
-      { tag: "big", label: "Obsolete", description: "Use CSS font-size to change text size.", example: '<span style="font-size:1.25em">Larger text styled with CSS</span>' },
-      { tag: "blink", label: "Non-standard", description: "A non-standard legacy element; blinking text harms readability.", example: '<p>Use clear, non-blinking text.</p>' },
-      { tag: "center", label: "Obsolete", description: "Use CSS text-align or layout properties instead.", example: '<p style="text-align:center">Centered with CSS</p>' },
-      { tag: "command", label: "Obsolete", description: "Removed from modern HTML; use a button for an available user action.", example: '<button type="button">Save changes</button>' },
-      { tag: "content", label: "Obsolete", description: "An obsolete web-components insertion point; use slot in a custom element shadow tree.", example: '<!-- In a shadow root: <slot>Fallback content</slot> -->' },
-      { tag: "dir", label: "Obsolete", description: "Use ul for an unordered list.", example: '<ul><li>Modern list item</li></ul>' },
-      { tag: "font", label: "Obsolete", description: "Use CSS color, font-family, and font-size properties instead.", example: '<span style="color:#2563eb">Style text with CSS</span>' },
-      { tag: "frame", label: "Obsolete", description: "Framesets are obsolete; use iframe only when an embedded browsing context is appropriate.", example: '<iframe title="Embedded page" src="https://example.com" sandbox></iframe>' },
-      { tag: "frameset", label: "Obsolete", description: "Use modern page layout with CSS; frameset documents are obsolete.", example: '<main><section>Use CSS Grid or Flexbox for page layout.</section></main>' },
-      { tag: "isindex", label: "Obsolete", description: "Use a labeled search form instead.", example: '<search><label for="q">Search</label> <input id="q" type="search"></search>' },
-      { tag: "keygen", label: "Obsolete", description: "Removed from modern HTML; use a supported authentication flow.", example: '<p>Use a modern authentication provider.</p>' },
-      { tag: "listing", label: "Obsolete", description: "Use pre and code for preformatted code examples.", example: '<pre><code>const answer = 42;</code></pre>' },
-      { tag: "marquee", label: "Non-standard", description: "A non-standard scrolling-text element; avoid motion that users cannot control.", example: '<p>Use a static announcement instead of scrolling text.</p>' },
-      { tag: "menuitem", label: "Obsolete", description: "Removed from HTML; use a button in an appropriate menu interface.", example: '<button type="button">Save</button>' },
-      { tag: "multicol", label: "Non-standard", description: "A proprietary legacy element; use CSS columns where suitable.", example: '<div style="columns:2">Use standard CSS columns for multi-column text.</div>' },
-      { tag: "nextid", label: "Obsolete", description: "An obsolete element from early HTML; it has no modern use.", example: '<p>Use id attributes where an identifier is needed.</p>' },
-      { tag: "nobr", label: "Non-standard", description: "A non-standard legacy element; use CSS white-space only when necessary.", example: '<span style="white-space:nowrap">A short unbroken phrase</span>' },
-      { tag: "noembed", label: "Obsolete", description: "Use fallback content inside the relevant embedded element.", example: '<object data="document.pdf"><a href="document.pdf">Open the document</a></object>' },
-      { tag: "noframes", label: "Obsolete", description: "Frames are obsolete; provide ordinary document content instead.", example: '<main><p>Provide content directly in the page.</p></main>' },
-      { tag: "param", label: "Obsolete", description: "Obsolete and non-conforming; use supported attributes or configure embedded content directly.", example: '<object data="document.pdf" type="application/pdf">PDF document</object>' },
-      { tag: "plaintext", label: "Obsolete", description: "Use pre and code for text, or serve a text file with the correct content type.", example: '<pre>Plain text displayed as preformatted content.</pre>' },
-      { tag: "rb", label: "Obsolete", description: "Ruby base text can be written directly inside ruby without rb.", example: '<ruby>漢<rt>kan</rt></ruby>' },
-      { tag: "rtc", label: "Obsolete", description: "Use rt for ruby annotations; rtc is obsolete in modern HTML.", example: '<ruby>漢<rt>kan</rt></ruby>' },
-      { tag: "spacer", label: "Non-standard", description: "A proprietary legacy element; use CSS margin, padding, or gap.", example: '<div style="margin-block:1rem">Space controlled with CSS.</div>' },
-      { tag: "strike", label: "Obsolete", description: "Use del for removed text or s for no-longer-accurate text.", example: '<p>Use <del>del</del> or <s>s</s> with meaning.</p>' },
-      { tag: "shadow", label: "Obsolete", description: "An obsolete web-components shadow insertion point; use a shadow root and slot.", example: '<!-- In a shadow root: <slot></slot> -->' },
-      { tag: "tt", label: "Obsolete", description: "Use code, kbd, samp, or CSS font-family according to meaning.", example: '<code>monospace text with meaning</code>' },
-      { tag: "xmp", label: "Obsolete", description: "Use pre and code, escaping markup characters as needed.", example: '<pre><code>&lt;h1&gt;Example&lt;/h1&gt;</code></pre>' }
-    ].map(entry => ({
-      ...entry,
-      category: entry.label === "Non-standard" ? "Non-standard legacy" : "Obsolete / deprecated",
-      status: entry.label === "Non-standard" ? "nonstandard" : "obsolete"
-    }));
-
-    const experimental = [
-      { tag: "fencedframe", category: "Experimental", description: "An experimental privacy-preserving embedded-content proposal; not a broadly supported standard HTML element.", example: '<p>Experimental browser APIs are not suitable as a cross-browser dependency.</p>' },
-      { tag: "geolocation", category: "Experimental", description: "An experimental browser-provided location control. It is not part of the HTML Living Standard and may request sensitive location permission only after user interaction.", example: '<geolocation><button type="button">Use location</button></geolocation><p>Browsers without support show the fallback button.</p>' },
-      { tag: "portal", category: "Experimental", description: "An experimental navigation/embedding proposal that is not a standard HTML element and is not broadly supported.", example: '<p>Use a link or a supported iframe pattern instead.</p>' }
-    ].map(entry => ({ ...entry, status: "experimental" }));
-
-    const foreign = [
-      { tag: "SVG", category: "SVG (foreign content)", description: "SVG is a separate vector-graphics vocabulary, not an HTML element set.", example: '<svg viewBox="0 0 120 60" role="img" aria-label="Blue circle"><circle cx="30" cy="30" r="22" fill="#2563eb"></circle><text x="62" y="36">SVG</text></svg>', status: "foreign" },
-      { tag: "MathML", category: "MathML (foreign content)", description: "MathML is a separate mathematical-markup vocabulary, not an HTML element set.", example: '<math display="block"><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>=</mo><mn>1</mn></math>', status: "foreign" }
-    ];
-
-    const allElements = [...standards, ...legacy, ...experimental, ...foreign];
-    const htmlEditor = document.getElementById("html-editor");
-    const cssEditor = document.getElementById("css-editor");
-    const jsEditor = document.getElementById("js-editor");
-    const preview = document.getElementById("preview");
-    const previewStatus = document.getElementById("preview-status");
-    const emptyState = document.getElementById("empty-state");
-    const searchInput = document.getElementById("element-search");
-    const categoryFilter = document.getElementById("category-filter");
-    const elementList = document.getElementById("element-list");
-    const elementDetail = document.getElementById("element-detail");
-    const resultCount = document.getElementById("result-count");
-    const frameStage = document.getElementById("frame-stage");
-    let selectedTag = "a";
-    let activePreviewToken = "";
-    let autoPreviewTimer = 0;
-    let focusedEditor = htmlEditor;
+    let activeCategory = "All";
+    let selectedTag = "";
+    let visibleExamples = [];
+    let updateTimer;
+    let sequence = 0;
+    const filters = document.querySelector("#category-filters");
 
     function setStatus(message, isError = false) {
-      previewStatus.textContent = message;
-      previewStatus.classList.toggle("error", isError);
+      status.textContent = message;
+      status.classList.toggle("error", isError);
     }
-
-    function getPreviewDocument(token) {
-      const markup = htmlEditor.value;
-      const styles = JSON.stringify(cssEditor.value).replace(/</g, "\\u003c");
-      const userCode = JSON.stringify(jsEditor.value).replace(/</g, "\\u003c");
-      const reportToken = JSON.stringify(token);
-      const empty = !markup.trim() && !cssEditor.value.trim() && !jsEditor.value.trim();
-      emptyState.hidden = !empty;
-      const setup = `<script>(()=>{const token=${reportToken};const report=(type,message,line)=>parent.postMessage({studio:"html-live-studio",token,type,message,line},"*");addEventListener("error",event=>{report("error",event.message||"Script error",event.lineno||0);event.preventDefault()});addEventListener("unhandledrejection",event=>{const reason=event.reason;report("rejection",reason&&reason.message?reason.message:String(reason),0);event.preventDefault()});})();<\/script>`;
-      const cssSetup = `<style>${cssEditor.value}</style>`;
-      const jsSetup = `<script>(()=>{const source=${userCode};try{(0,eval)(source)}catch(error){parent.postMessage({studio:"html-live-studio",token:${reportToken},type:"error",message:error&&error.message?error.message:String(error),line:error&&error.lineNumber?error.lineNumber:0},"*")}})();<\/script>`;
-      const document = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${setup}${cssSetup}</head><body>${markup}${jsSetup}</body></html>`;
-      return { document, empty };
+    function writeConsole(level, message) {
+      const line = document.createElement("div");
+      line.className = `console-entry ${level === "error" ? "error" : level === "warn" ? "warn" : ""}`;
+      line.textContent = `[${level}] ${message}`;
+      consoleOutput.append(line);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
     }
-
+    function safeScript(code) {
+      return code.replace(/<\/script/gi, "<\\/script");
+    }
+    function safeStyle(code) {
+      return code.replace(/<\/style/gi, "<\\/style");
+    }
     function runPreview() {
-      activePreviewToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      const { document, empty } = getPreviewDocument(activePreviewToken);
-      preview.srcdoc = document;
-      setStatus(empty ? "Preview is empty. Add code or load an element example." : "Preview updated.");
+      window.clearTimeout(updateTimer);
+      consoleOutput.replaceChildren();
+      const runId = ++sequence;
+      const html = fields.html.value;
+      const css = safeStyle(fields.css.value);
+      const js = JSON.stringify(fields.js.value).replace(/</g, "\\u003c");
+      const bridge = `<script>
+        (() => {
+          const send = (type, message, detail = "") => parent.postMessage({
+            source: "html-live-studio-preview", runId: ${runId}, type, message: String(message), detail: String(detail || "")
+          }, "*");
+          window.__liveStudioReport = send;
+          addEventListener("error", event => send("error", event.message || "JavaScript error", event.filename ? event.filename + ":" + event.lineno : ""));
+          addEventListener("unhandledrejection", event => send("error", "Unhandled promise rejection", event.reason && (event.reason.stack || event.reason.message) || event.reason));
+          for (const level of ["log", "warn", "error"]) {
+            const original = console[level].bind(console);
+            console[level] = (...args) => {
+              original(...args);
+              send(level, args.map(value => {
+                if (typeof value === "string") return value;
+                try { return JSON.stringify(value); } catch { return String(value); }
+              }).join(" "));
+            };
+          }
+        })();
+      <\/script>`;
+      const runner = `<script>
+        try {
+          (0, eval)(${js});
+        } catch (error) {
+          window.__liveStudioReport("error", error && error.message || error, error && error.stack || "");
+        }
+      <\/script>`;
+      preview.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style>${bridge}</head><body>${html}${runner}</body></html>`;
+      setStatus("Preview updated. JavaScript runs in a sandboxed iframe.");
+    }
+    function schedulePreview() {
+      setStatus("Updating preview…");
+      window.clearTimeout(updateTimer);
+      updateTimer = window.setTimeout(runPreview, 350);
     }
 
-    function queuePreview() {
-      if (!document.getElementById("auto-run").checked) return;
-      window.clearTimeout(autoPreviewTimer);
-      autoPreviewTimer = window.setTimeout(runPreview, 250);
-      setStatus("Code changed; preview will update…");
+    const voidTags = new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]);
+    function indentMarkup(source) {
+      let depth = 0;
+      let rawTag = "";
+      return source.split(/\r?\n/).map(line => {
+        if (!line.trim()) return "";
+        if (rawTag) {
+          if (new RegExp(`<\\/${rawTag}\\s*>`, "i").test(line)) {
+            rawTag = "";
+            depth = Math.max(0, depth - 1);
+          }
+          return line;
+        }
+        const text = line.trim();
+        const leadingClosers = text.match(/^(?:<\/[\w:-]+\s*>)+/)?.[0].match(/<\/[\w:-]+/g).length || 0;
+        const output = `${"  ".repeat(Math.max(0, depth - leadingClosers))}${text}`;
+        const tags = text.replace(/<!--[\s\S]*?-->/g, "").match(/<\/?[\w:-]+(?:\s[^<>]*?)?\s*\/?>/g) || [];
+        for (const tag of tags) {
+          const name = tag.match(/^<\/?([\w:-]+)/)?.[1].toLowerCase();
+          if (!name) continue;
+          if (tag.startsWith("</")) depth = Math.max(0, depth - 1);
+          else if (!voidTags.has(name) && !/\/>$/.test(tag)) {
+            depth++;
+            if (["pre","textarea","script","style"].includes(name) && !new RegExp(`<\\/${name}\\s*>`, "i").test(text)) rawTag = name;
+          }
+        }
+        return output;
+      }).join("\n").trimEnd();
     }
-
-    window.addEventListener("message", event => {
-      if (event.source !== preview.contentWindow || !event.data || event.data.studio !== "html-live-studio" || event.data.token !== activePreviewToken) return;
-      const kind = event.data.type === "rejection" ? "Unhandled promise rejection" : "JavaScript error";
-      const line = Number.isInteger(event.data.line) && event.data.line > 0 ? ` (line ${event.data.line})` : "";
-      setStatus(`${kind}${line}: ${String(event.data.message || "Unknown error")}`, true);
-    });
-
-    [htmlEditor, cssEditor, jsEditor].forEach(editor => {
-      editor.addEventListener("input", queuePreview);
-      editor.addEventListener("focus", () => { focusedEditor = editor; });
-    });
-
-    function makeDocument() {
-      const safeCss = JSON.stringify(cssEditor.value).replace(/</g, "\\u003c");
-      const safeJs = JSON.stringify(jsEditor.value).replace(/</g, "\\u003c");
+    function indentLines(source, language) {
+      let depth = 0;
+      let inBlockComment = false;
+      let inTemplate = false;
+      return source.split("\n").map(line => {
+        const text = line.trim();
+        if (!text) return "";
+        if (inTemplate) {
+          let escaped = false;
+          for (const char of line) {
+            if (escaped) escaped = false;
+            else if (char === "\\") escaped = true;
+            else if (char === "`") inTemplate = false;
+          }
+          return line;
+        }
+        const leadingClosers = text.match(/^}+/)?.[0].length || 0;
+        const result = `${"  ".repeat(Math.max(0, depth - leadingClosers))}${text}`;
+        let quote = "";
+        let escaped = false;
+        let templateEscaped = false;
+        for (let index = 0; index < text.length; index++) {
+          const char = text[index];
+          const next = text[index + 1];
+          if (inBlockComment) {
+            if (char === "*" && next === "/") {
+              inBlockComment = false;
+              index++;
+            }
+          } else if (inTemplate) {
+            if (templateEscaped) templateEscaped = false;
+            else if (char === "\\") templateEscaped = true;
+            else if (char === "`") inTemplate = false;
+          } else if (quote) {
+            if (escaped) escaped = false;
+            else if (char === "\\") escaped = true;
+            else if (char === quote) quote = "";
+          } else if (char === "/" && next === "*") {
+            inBlockComment = true;
+            index++;
+          } else if (language === "javascript" && char === "/" && next === "/") {
+            break;
+          } else if (char === "\"" || char === "'") {
+            quote = char;
+          } else if (language === "javascript" && char === "`") {
+            inTemplate = true;
+            templateEscaped = false;
+          } else if (char === "{") {
+            depth++;
+          } else if (char === "}") {
+            depth = Math.max(0, depth - 1);
+          }
+        }
+        return result;
+      }).join("\n");
+    }
+    function formatCode() {
+      fields.html.value = indentMarkup(fields.html.value);
+      fields.css.value = indentLines(fields.css.value, "css");
+      fields.js.value = indentLines(fields.js.value, "javascript");
+      schedulePreview();
+      setStatus("Code indentation formatted.");
+    }
+    function projectDocument() {
       return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My HTML Live Studio project</title>
-  <script>(()=>{const style=document.createElement("style");style.textContent=${safeCss};document.head.append(style)})();<\/script>
+  <style>
+${safeStyle(fields.css.value)}
+  </style>
 </head>
 <body>
-${htmlEditor.value}
-<script>(()=>{const source=${safeJs};try{(0,eval)(source)}catch(error){document.body.insertAdjacentHTML("beforeend",'<pre role="alert">JavaScript error: '+String(error&&error.message?error.message:error).replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]))+'</pre>')}})();<\/script>
+${fields.html.value}
+  <script>
+${safeScript(fields.js.value)}
+  <\/script>
 </body>
-</html>`;
+</html>
+`;
     }
-
-    document.getElementById("run-button").addEventListener("click", () => {
-      window.clearTimeout(autoPreviewTimer);
-      runPreview();
-    });
-    document.getElementById("reset-button").addEventListener("click", () => {
-      htmlEditor.value = "";
-      cssEditor.value = "";
-      jsEditor.value = "";
-      window.clearTimeout(autoPreviewTimer);
-      runPreview();
-      htmlEditor.focus();
-    });
-    document.getElementById("format-button").addEventListener("click", () => {
-      const editor = focusedEditor;
-      const lines = editor.value.split("\n");
-      let depth = 0;
-      const htmlVoid = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
-      editor.value = lines.map(line => {
-        const text = line.trim();
-        if (!text) return "";
-        const firstTag = text.match(/^<\/\s*([a-z][\w-]*)/i);
-        if (firstTag || /^[}\])]/.test(text)) depth = Math.max(0, depth - 1);
-        const formatted = `${"  ".repeat(depth)}${text}`;
-        if (editor === htmlEditor) {
-          const opens = [...text.matchAll(/<([a-z][\w-]*)\b[^>]*>/gi)].filter(match => {
-            const before = text.slice(0, match.index);
-            return !before.endsWith("/") && !htmlVoid.has(match[1].toLowerCase()) && !text.startsWith("</", match.index);
-          }).length;
-          const closes = [...text.matchAll(/<\/[a-z][\w-]*\s*>/gi)].length;
-          depth = Math.max(0, depth + opens - closes);
-        } else {
-          const opens = (text.match(/[{[(]/g) || []).length;
-          const closes = (text.match(/[})\]]/g) || []).length;
-          depth = Math.max(0, depth + opens - closes);
-        }
-        return formatted;
-      }).join("\n");
-      queuePreview();
-      editor.focus();
-      setStatus("Current editor indented. Review the result before using it.");
-    });
-    document.getElementById("copy-button").addEventListener("click", async event => {
+    async function copyCode() {
+      const content = projectDocument();
       try {
-        await navigator.clipboard.writeText(makeDocument());
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(content);
+        } else {
+          const helper = document.createElement("textarea");
+          helper.value = content;
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.append(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          if (!copied) throw new Error("Clipboard permission is unavailable.");
+        }
         setStatus("Complete HTML document copied to the clipboard.");
       } catch (error) {
-        let fallback;
-        try {
-          fallback = document.createElement("textarea");
-          fallback.value = makeDocument();
-          fallback.setAttribute("readonly", "");
-          fallback.style.position = "fixed";
-          fallback.style.opacity = "0";
-          document.body.append(fallback);
-          fallback.select();
-          const copied = document.execCommand("copy");
-          if (!copied) throw new Error("clipboard access is unavailable");
-        } catch (fallbackError) {
-          setStatus(`Could not copy the code: ${fallbackError.message || error.message || "clipboard access is unavailable"}`, true);
-          return;
-        } finally {
-          fallback?.remove();
-        }
-        setStatus("Complete HTML document copied to the clipboard.");
+        setStatus(`Could not copy code: ${error.message}`, true);
       }
-    });
-    document.getElementById("download-button").addEventListener("click", () => {
-      const blob = new Blob([makeDocument()], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+    }
+    function downloadCode() {
+      const file = new Blob([projectDocument()], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "my-html-live-studio-project.html";
+      link.download = "my-html-project.html";
+      document.body.append(link);
       link.click();
+      link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus("HTML project downloaded.");
-    });
-
-    document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
-      const mode = button.dataset.mode;
-      frameStage.dataset.mode = mode;
-      document.querySelectorAll("[data-mode]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-      setStatus(`${mode[0].toUpperCase()}${mode.slice(1)} preview selected.`);
-    }));
-
-    const categories = ["All categories", ...new Set(allElements.map(item => item.category))];
-    categories.forEach(category => {
-      const option = document.createElement("option");
-      option.value = category;
-      option.textContent = category;
-      categoryFilter.append(option);
-    });
-
-    function visibleElements() {
-      const query = searchInput.value.trim().toLowerCase();
-      const category = categoryFilter.value;
-      return allElements.filter(item =>
-        (category === "All categories" || item.category === category) &&
-        (!query || `${item.tag} ${item.category} ${item.description} ${item.status}`.toLowerCase().includes(query))
+      setStatus("Downloaded my-html-project.html.");
+    }
+    function resetCode() {
+      for (const field of Object.values(fields)) field.value = "";
+      consoleOutput.replaceChildren();
+      runPreview();
+      fields.html.focus();
+      setStatus("Editor cleared. Start writing or insert an element example.");
+    }
+    function setActiveTab(name, focus = false) {
+      for (const [key, field] of Object.entries(fields)) {
+        const selected = key === name;
+        const tab = document.querySelector(`#tab-${key}`);
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        field.hidden = !selected;
+      }
+      document.querySelector(`#editor-hint`).textContent = { html: "HTML markup", css: "CSS styles", js: "JavaScript code" }[name];
+      if (focus) document.querySelector(`#tab-${name}`).focus();
+    }
+    function renderFilters() {
+      filters.replaceChildren();
+      for (const category of categories) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-button";
+        button.textContent = category;
+        button.setAttribute("aria-pressed", String(activeCategory === category));
+        button.addEventListener("click", () => {
+          activeCategory = category;
+          renderFilters();
+          renderCatalog();
+        });
+        filters.append(button);
+      }
+    }
+    function renderCatalog() {
+      const term = search.value.trim().toLowerCase();
+      visibleExamples = examples.filter(([tag, category, description]) =>
+        (activeCategory === "All" || activeCategory === category) &&
+        (!term || `${tag} ${category} ${description}`.toLowerCase().includes(term))
       );
-    }
-
-    function renderDetail(item) {
-      if (!item) {
-        elementDetail.innerHTML = "<p>No matching element. Try another search or category.</p>";
-        return;
+      catalogNode.replaceChildren();
+      document.querySelector("#catalog-count").textContent = `${visibleExamples.length} of ${examples.length} standard HTML elements`;
+      if (!visibleExamples.length) {
+        const empty = document.createElement("p");
+        empty.className = "no-results";
+        empty.textContent = "No standard HTML elements match. Try another search or choose All.";
+        catalogNode.append(empty);
+      } else {
+        for (const [tag, , description] of visibleExamples) {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "element-card";
+          card.setAttribute("aria-current", String(tag === selectedTag));
+          card.setAttribute("aria-label", `${tag}: ${description}`);
+          const code = document.createElement("code");
+          code.textContent = `<${tag}>`;
+          const summary = document.createElement("span");
+          summary.textContent = description;
+          card.append(code, summary);
+          card.addEventListener("click", () => selectElement(tag));
+          catalogNode.append(card);
+        }
       }
-      const statusText = item.status === "standard" ? "HTML standard" :
-        item.status === "foreign" ? "Foreign content" :
-        item.status === "experimental" ? "Experimental · not standard HTML" :
-        item.status === "nonstandard" ? "Non-standard legacy" : "Obsolete / deprecated";
-      const badgeClass = item.status === "foreign" ? "badge foreign" :
-        item.status === "standard" ? "badge" : "badge warning";
-      const docLink = item.status === "standard"
-        ? `https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/${/^h[1-6]$/.test(item.tag) ? "Heading_Elements" : item.tag}`
-        : item.tag === "geolocation"
-          ? "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/geolocation"
-          : "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements";
-      elementDetail.replaceChildren();
-      const heading = document.createElement("div");
-      heading.className = "detail-title";
-      const title = document.createElement("h3");
-      title.textContent = item.status === "foreign" ? item.tag : `<${item.tag}>`;
-      const badge = document.createElement("span");
-      badge.className = badgeClass;
-      badge.textContent = statusText;
-      heading.append(title, badge);
-      const description = document.createElement("p");
-      description.textContent = item.description;
-      const sample = document.createElement("pre");
-      sample.textContent = item.example;
-      const actions = document.createElement("div");
-      actions.className = "detail-actions";
-      const load = document.createElement("button");
-      load.type = "button";
-      load.className = "load-example";
-      load.textContent = "Load example";
-      load.addEventListener("click", () => {
-        htmlEditor.value = item.example;
-        htmlEditor.focus();
-        queuePreview();
-        setStatus(`Loaded the ${item.status === "standard" ? "HTML" : item.category} example for ${item.tag}.`);
-      });
-      const link = document.createElement("a");
-      link.href = docLink;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "MDN reference";
-      actions.append(load, link);
-      const nav = document.createElement("div");
-      nav.className = "nav-buttons";
-      const filtered = visibleElements();
-      const index = filtered.findIndex(entry => entry.tag === item.tag);
-      const previous = document.createElement("button");
-      previous.type = "button";
-      previous.textContent = "← Previous";
-      previous.setAttribute("aria-label", "Previous element");
-      previous.disabled = index <= 0;
-      previous.addEventListener("click", () => selectElement(filtered[index - 1]?.tag));
-      const next = document.createElement("button");
-      next.type = "button";
-      next.textContent = "Next →";
-      next.setAttribute("aria-label", "Next element");
-      next.disabled = index < 0 || index >= filtered.length - 1;
-      next.addEventListener("click", () => selectElement(filtered[index + 1]?.tag));
-      nav.append(previous, next);
-      actions.append(nav);
-      elementDetail.append(heading, description, sample, actions);
+      const selected = visibleExamples.find(([tag]) => tag === selectedTag);
+      if (!selected && visibleExamples.length) selectElement(visibleExamples[0][0]);
+      if (!visibleExamples.length) {
+        selectedTag = "";
+        document.querySelector("#selected-tag").textContent = "No matching element";
+        document.querySelector("#selected-description").textContent = "Change the search or category filter to browse standard HTML elements.";
+        document.querySelector("#insert-example").disabled = true;
+        document.querySelector("#element-reference-link").hidden = true;
+      }
+      const position = visibleExamples.findIndex(([tag]) => tag === selectedTag);
+      document.querySelector("#previous-element").disabled = position <= 0;
+      document.querySelector("#next-element").disabled = position < 0 || position >= visibleExamples.length - 1;
     }
-
     function selectElement(tag) {
-      if (!tag) return;
+      const record = examples.find(([name]) => name === tag);
+      if (!record) return;
       selectedTag = tag;
-      renderList();
-      elementList.querySelector('[aria-selected="true"]')?.focus();
+      document.querySelector("#selected-tag").textContent = `<${record[0]}>`;
+      document.querySelector("#selected-description").textContent = `${record[2]} Example: ${record[3]}`;
+      document.querySelector("#insert-example").disabled = false;
+      const referenceLink = document.querySelector("#element-reference-link");
+      referenceLink.href = `https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/${/^h[1-6]$/.test(tag) ? "Heading_Elements" : tag}`;
+      referenceLink.hidden = false;
+      for (const card of catalogNode.querySelectorAll(".element-card")) {
+        card.setAttribute("aria-current", String(card.querySelector("code").textContent === `<${tag}>`));
+      }
+      const position = visibleExamples.findIndex(([name]) => name === tag);
+      document.querySelector("#previous-element").disabled = position <= 0;
+      document.querySelector("#next-element").disabled = position < 0 || position >= visibleExamples.length - 1;
+    }
+    function insertExample() {
+      const [, , , snippet] = examples.find(([tag]) => tag === selectedTag);
+      setActiveTab("html");
+      const separator = fields.html.value && !fields.html.value.endsWith("\n") ? "\n" : "";
+      fields.html.value += `${separator}${snippet}\n`;
+      fields.html.focus();
+      fields.html.setSelectionRange(fields.html.value.length, fields.html.value.length);
+      schedulePreview();
+    }
+    function moveElement(offset) {
+      const index = visibleExamples.findIndex(([tag]) => tag === selectedTag);
+      const next = visibleExamples[index + offset];
+      if (next) {
+        selectElement(next[0]);
+        catalogNode.querySelector(`[aria-current="true"]`)?.scrollIntoView({ block: "nearest" });
+      }
     }
 
-    function renderList() {
-      const entries = visibleElements();
-      elementList.replaceChildren();
-      resultCount.textContent = `${entries.length} ${entries.length === 1 ? "element" : "elements"}`;
-      entries.forEach(item => {
-        const option = document.createElement("button");
-        option.type = "button";
-        option.className = "element-option";
-        option.setAttribute("role", "option");
-        option.setAttribute("aria-selected", String(item.tag === selectedTag));
-        option.tabIndex = item.tag === selectedTag ? 0 : -1;
-        option.dataset.tag = item.tag;
-        const code = document.createElement("code");
-        code.textContent = item.status === "foreign" ? item.tag : `<${item.tag}>`;
-        const summary = document.createElement("small");
-        summary.textContent = item.status === "standard" ? item.category : `${item.category} · ${item.status}`;
-        option.append(code, summary);
-        option.addEventListener("click", () => selectElement(item.tag));
-        elementList.append(option);
+    for (const field of Object.values(fields)) {
+      field.addEventListener("input", schedulePreview);
+      field.addEventListener("keydown", event => {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          const start = field.selectionStart;
+          const end = field.selectionEnd;
+          field.setRangeText("  ", start, end, "end");
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          runPreview();
+        }
       });
-      const selected = entries.find(item => item.tag === selectedTag) || entries[0];
-      if (selected) selectedTag = selected.tag;
-      renderDetail(selected);
     }
-
-    elementList.addEventListener("keydown", event => {
-      if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
-      const options = [...elementList.querySelectorAll("button")];
-      const index = options.indexOf(document.activeElement);
-      const nextIndex = event.key === "ArrowDown" ? Math.min(index + 1, options.length - 1) : Math.max(index - 1, 0);
-      if (options[nextIndex]) {
+    document.querySelector("#run-button").addEventListener("click", runPreview);
+    document.querySelector("#format-button").addEventListener("click", formatCode);
+    document.querySelector("#copy-button").addEventListener("click", copyCode);
+    document.querySelector("#download-button").addEventListener("click", downloadCode);
+    document.querySelector("#reset-button").addEventListener("click", resetCode);
+    document.querySelector("#insert-example").addEventListener("click", insertExample);
+    document.querySelector("#previous-element").addEventListener("click", () => moveElement(-1));
+    document.querySelector("#next-element").addEventListener("click", () => moveElement(1));
+    search.addEventListener("input", renderCatalog);
+    document.querySelectorAll(".editor-tab").forEach(tab => {
+      tab.addEventListener("click", () => setActiveTab(tab.id.slice(4)));
+      tab.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
         event.preventDefault();
-        selectElement(options[nextIndex].dataset.tag);
+        const tabs = [...document.querySelectorAll(".editor-tab")];
+        const current = tabs.indexOf(tab);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+          (current + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+        setActiveTab(tabs[next].id.slice(4), true);
+      });
+    });
+    document.querySelectorAll("[data-preview-mode]").forEach(button => {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.previewMode;
+        document.querySelector("#preview-wrap").dataset.mode = mode;
+        document.querySelectorAll("[data-preview-mode]").forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
+      });
+    });
+    window.addEventListener("message", event => {
+      if (event.source !== preview.contentWindow || !event.data || event.data.source !== "html-live-studio-preview") return;
+      if (event.data.runId !== sequence) return;
+      if (event.data.type === "error") {
+        const detail = event.data.detail ? ` (${event.data.detail.split("\n")[0]})` : "";
+        writeConsole("error", `${event.data.message}${detail}`);
+        setStatus(`JavaScript error: ${event.data.message}${detail}`, true);
+      } else {
+        writeConsole(event.data.type, event.data.message);
       }
     });
-    searchInput.addEventListener("input", renderList);
-    categoryFilter.addEventListener("change", renderList);
 
-    renderList();
+    renderFilters();
+    renderCatalog();
+    fields.html.value = starter.html;
+    fields.css.value = starter.css;
+    fields.js.value = starter.js;
     runPreview();
   </script>
 </body>
