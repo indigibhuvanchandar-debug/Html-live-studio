@@ -202,9 +202,14 @@
     .element-card:hover, .element-card[aria-current="true"] { border-color: #6485ba; background: #19263a; }
     .element-card code { color: var(--accent); font: 700 12px ui-monospace, monospace; }
     .element-card span { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; }
-    .element-details { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 15px; align-items: center; padding: 13px 14px; border-top: 1px solid var(--border); background: #101827; }
+    .element-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr) auto; gap: 15px; align-items: start; padding: 13px 14px; border-top: 1px solid var(--border); background: #101827; }
     .element-details h4 { margin: 0 0 4px; font: 700 13px ui-monospace, monospace; color: var(--accent); }
     .element-details p { margin: 0; color: #bdc8d9; font-size: 12px; line-height: 1.5; }
+    .example-code { max-height: 150px; overflow: auto; margin: 9px 0 0; padding: 9px; border: 1px solid var(--border); border-radius: 7px; background: #0a101b; color: #d4e2f8; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .example-preview-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-bottom: 7px; font-size: 11px; }
+    .example-preview-heading strong { color: #d5dfed; }
+    .example-preview-heading span { color: var(--muted); }
+    .element-preview iframe { display: block; width: 100%; height: 190px; border: 1px solid #d6dce7; border-radius: 7px; background: white; }
     .element-nav { display: flex; gap: 6px; }
     .element-nav .button { min-height: 32px; padding: 6px 9px; font-size: 11px; }
     .no-results { grid-column: 1/-1; padding: 24px 12px; border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); text-align: center; font-size: 13px; }
@@ -233,6 +238,8 @@
       .workspace { grid-template-columns: 1fr; }
       .editor-surface textarea { min-height: 310px; }
       .catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .element-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .element-details > #insert-example { grid-column: 1 / -1; justify-self: start; }
     }
     @media (max-width: 560px) {
       .app-header { align-items: flex-start; }
@@ -250,6 +257,7 @@
       .catalog-meta { padding-inline: 10px; }
       .element-details { grid-template-columns: 1fr; }
       .element-nav { justify-content: space-between; }
+      .element-details > #insert-example { justify-self: start; }
       .editor-surface { padding-inline: 8px; }
       .editor-surface textarea { min-height: 270px; padding: 11px; font-size: 12px; }
       .editor-tabs { padding-inline: 8px; }
@@ -330,7 +338,7 @@
       <div class="panel-heading">
         <div class="reference-intro">
           <h3 id="reference-heading">HTML element reference</h3>
-          <p>Browse standard HTML elements. Select one for a description and a useful example you can insert into your editor.</p>
+          <p>Explore all 113 current standard HTML elements. Select an element to see what it does, inspect its markup, and try a live preview.</p>
         </div>
         <div class="element-nav" aria-label="Navigate elements">
           <button class="button" type="button" id="previous-element" aria-label="Previous HTML element">← Previous</button>
@@ -342,10 +350,19 @@
         <input class="search-input" id="element-search" type="search" placeholder="Search by element, purpose, or category…" autocomplete="off">
         <div class="filters" id="category-filters" role="group" aria-label="Filter HTML elements by category"></div>
       </div>
-      <div class="catalog-meta"><span id="catalog-count" aria-live="polite"></span><span>Select an element to view its example</span></div>
+      <div class="catalog-meta"><span id="catalog-count" aria-live="polite"></span><span>Select an element to view its explanation and live example</span></div>
       <div class="catalog" id="element-catalog" aria-label="HTML elements"></div>
       <div class="element-details" id="element-details" aria-live="polite">
-        <div><h4 id="selected-tag">Choose an HTML element</h4><p id="selected-description">Descriptions and examples help you explore what each element is for.</p><a class="element-reference-link" id="element-reference-link" target="_blank" rel="noopener noreferrer" hidden>MDN reference</a></div>
+        <div class="element-explanation">
+          <h4 id="selected-tag">Choose an HTML element</h4>
+          <p id="selected-description">Descriptions and examples help you explore what each element is for.</p>
+          <pre class="example-code"><code id="selected-example"></code></pre>
+          <a class="element-reference-link" id="element-reference-link" target="_blank" rel="noopener noreferrer" hidden>MDN reference</a>
+        </div>
+        <div class="element-preview">
+          <div class="example-preview-heading"><strong>Live example preview</strong><span id="example-preview-note">Select an element to preview it.</span></div>
+          <iframe id="element-example-preview" title="Live HTML element example" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </div>
         <button class="button" id="insert-example" type="button" disabled>Insert example</button>
       </div>
       <details class="standards-extras">
@@ -411,9 +428,12 @@ console.log("Welcome to HTML Live Studio.");`
     const consoleOutput = document.querySelector("#console-output");
     const catalogNode = document.querySelector("#element-catalog");
     const search = document.querySelector("#element-search");
+    const elementPreview = document.querySelector("#element-example-preview");
+    const metadataOnlyTags = new Set(["base","head","link","meta","noscript","script","style","template","title"]);
+    const inactivePreviewTags = new Set(["selectedcontent","slot"]);
     const categories = ["All", "Document", "Sectioning", "Text", "Inline text", "Media", "Embedded", "Forms", "Tables", "Interactive", "Metadata"];
     const examples = [
-      ["a","Text","Links to a page or a location. Use descriptive link text.","<a href=\"https://example.com\">Visit Example</a>"],
+      ["a","Text","Links to a page or a location. Use descriptive link text.","<a href=\"#welcome\">Visit the welcome section</a><p id=\"welcome\">You are viewing the link example.</p>"],
       ["abbr","Inline text","Marks an abbreviation; the title can provide its expansion.","<abbr title=\"Hypertext Markup Language\">HTML</abbr>"],
       ["address","Sectioning","Contact information for the nearest article or page.","<address>Contact <a href=\"mailto:hello@example.com\">hello@example.com</a></address>"],
       ["area","Media","Defines a clickable region in an image map; pair it with a named map and image.","<img src=\"map.jpg\" usemap=\"#places\" alt=\"Map of places\"><map name=\"places\"><area shape=\"rect\" coords=\"0,0,80,80\" href=\"#north\" alt=\"North area\"></map>"],
@@ -821,7 +841,18 @@ ${safeScript(fields.js.value)}
       if (!record) return;
       selectedTag = tag;
       document.querySelector("#selected-tag").textContent = `<${record[0]}>`;
-      document.querySelector("#selected-description").textContent = `${record[2]} Example: ${record[3]}`;
+      document.querySelector("#selected-description").textContent = record[2];
+      document.querySelector("#selected-example").textContent = record[3];
+      elementPreview.title = `Live example preview for <${tag}>`;
+      elementPreview.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:16px;color:#19243a;font:14px/1.5 system-ui,sans-serif}img,video,iframe,embed,object{max-width:100%}table{border-collapse:collapse}th,td{padding:5px 8px;border:1px solid #9aa7ba}button,input,select,textarea{font:inherit}figure{margin:1em 0}pre{overflow:auto}</style></head><body>${record[3]}</body></html>`;
+      const previewNote = document.querySelector("#example-preview-note");
+      previewNote.textContent = metadataOnlyTags.has(tag)
+        ? "Metadata or document behavior; inspect the markup."
+        : inactivePreviewTags.has(tag)
+          ? "Needs a custom element or supported select; inspect the markup."
+          : /(?:src|href)="(?:[^"]+\.(?:jpg|jpeg|png|webp|mp3|mp4|pdf)|https:\/\/example\.com)/i.test(record[3])
+            ? "Some linked media or pages are placeholders."
+            : "Rendered in an isolated frame.";
       document.querySelector("#insert-example").disabled = false;
       const referenceLink = document.querySelector("#element-reference-link");
       referenceLink.href = `https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/${/^h[1-6]$/.test(tag) ? "Heading_Elements" : tag}`;
